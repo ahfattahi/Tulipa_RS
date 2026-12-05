@@ -1,0 +1,9 @@
+/target/
+/TNO-Slide-Template/
+/gurobi.log
+/Highs.log
+__pycache__/
+*.pyc
+.env
+.env.*
+*.lic

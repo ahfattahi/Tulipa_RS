@@ -1,0 +1,30 @@
+[package]
+name = "tulipa-energy-model"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Solver-neutral Rust reimplementation of TulipaEnergyModel.jl"
+
+[features]
+highs-solver = ["dep:highs"]
+gurobi-solver = ["dep:gurobi-rs"]
+
+[dependencies]
+duckdb = { version = "=1.4.4", features = ["bundled", "appender-arrow"] }
+highs = { version = "=2.4.0", optional = true }
+gurobi-rs = { version = "=1.2.0", features = ["gurobi13"], optional = true }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "0.8"
+rayon = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+# DuckDB has a Clang debug assertion that assumes 64-bit C long on Windows.
+[profile.dev.package.libduckdb-sys]
+debug = false
+
+[[example]]
+name = "benchmark"
+path = "Comparison/scripts/rust_benchmark.rs"
+

@@ -1,0 +1,100 @@
+C	0.0
+V	flow[(wind,demand),2030,1,1:1]	0.0	Inf	false	0.0
+V	flow[(wind,demand),2030,1,2:2]	0.0	Inf	false	0.0
+V	flow[(wind,demand),2030,1,3:3]	0.0	Inf	false	0.0
+V	flow[(ocgt,demand),2030,1,1:1]	0.0	Inf	false	45.0
+V	flow[(ocgt,demand),2030,1,2:2]	0.0	Inf	false	45.0
+V	flow[(ocgt,demand),2030,1,3:3]	0.0	Inf	false	45.0
+V	flow[(ens,demand),2030,1,1:1]	0.0	Inf	false	450.0
+V	flow[(ens,demand),2030,1,2:2]	0.0	Inf	false	450.0
+V	flow[(ens,demand),2030,1,3:3]	0.0	Inf	false	450.0
+V	flow[(wind,demand),2030,2,1:1]	0.0	Inf	false	0.0
+V	flow[(wind,demand),2030,2,2:2]	0.0	Inf	false	0.0
+V	flow[(wind,demand),2030,2,3:3]	0.0	Inf	false	0.0
+V	flow[(ocgt,demand),2030,2,1:1]	0.0	Inf	false	30.0
+V	flow[(ocgt,demand),2030,2,2:2]	0.0	Inf	false	30.0
+V	flow[(ocgt,demand),2030,2,3:3]	0.0	Inf	false	30.0
+V	flow[(ens,demand),2030,2,1:1]	0.0	Inf	false	300.0
+V	flow[(ens,demand),2030,2,2:2]	0.0	Inf	false	300.0
+V	flow[(ens,demand),2030,2,3:3]	0.0	Inf	false	300.0
+V	value_at_risk_threshold_mu	0.0	Inf	false	0.5
+V	tail_excess_slack_xi[1]	0.0	Inf	false	1.5000000000000002
+V	tail_excess_slack_xi[2]	0.0	Inf	false	1.0000000000000002
+R	consumer_balance[demand,2030,1,1:1]	100.0	100.0
+A	consumer_balance[demand,2030,1,1:1]	flow[(wind,demand),2030,1,1:1]	1.0
+A	consumer_balance[demand,2030,1,1:1]	flow[(ocgt,demand),2030,1,1:1]	1.0
+A	consumer_balance[demand,2030,1,1:1]	flow[(ens,demand),2030,1,1:1]	1.0
+R	consumer_balance[demand,2030,1,2:2]	100.0	100.0
+A	consumer_balance[demand,2030,1,2:2]	flow[(wind,demand),2030,1,2:2]	1.0
+A	consumer_balance[demand,2030,1,2:2]	flow[(ocgt,demand),2030,1,2:2]	1.0
+A	consumer_balance[demand,2030,1,2:2]	flow[(ens,demand),2030,1,2:2]	1.0
+R	consumer_balance[demand,2030,1,3:3]	100.0	100.0
+A	consumer_balance[demand,2030,1,3:3]	flow[(wind,demand),2030,1,3:3]	1.0
+A	consumer_balance[demand,2030,1,3:3]	flow[(ocgt,demand),2030,1,3:3]	1.0
+A	consumer_balance[demand,2030,1,3:3]	flow[(ens,demand),2030,1,3:3]	1.0
+R	consumer_balance[demand,2030,2,1:1]	100.0	100.0
+A	consumer_balance[demand,2030,2,1:1]	flow[(wind,demand),2030,2,1:1]	1.0
+A	consumer_balance[demand,2030,2,1:1]	flow[(ocgt,demand),2030,2,1:1]	1.0
+A	consumer_balance[demand,2030,2,1:1]	flow[(ens,demand),2030,2,1:1]	1.0
+R	consumer_balance[demand,2030,2,2:2]	100.0	100.0
+A	consumer_balance[demand,2030,2,2:2]	flow[(wind,demand),2030,2,2:2]	1.0
+A	consumer_balance[demand,2030,2,2:2]	flow[(ocgt,demand),2030,2,2:2]	1.0
+A	consumer_balance[demand,2030,2,2:2]	flow[(ens,demand),2030,2,2:2]	1.0
+R	consumer_balance[demand,2030,2,3:3]	100.0	100.0
+A	consumer_balance[demand,2030,2,3:3]	flow[(wind,demand),2030,2,3:3]	1.0
+A	consumer_balance[demand,2030,2,3:3]	flow[(ocgt,demand),2030,2,3:3]	1.0
+A	consumer_balance[demand,2030,2,3:3]	flow[(ens,demand),2030,2,3:3]	1.0
+R	scenario_tail_excess[1]	0.0	Inf
+A	scenario_tail_excess[1]	flow[(ocgt,demand),2030,1,1:1]	-150.0
+A	scenario_tail_excess[1]	flow[(ocgt,demand),2030,1,2:2]	-150.0
+A	scenario_tail_excess[1]	flow[(ocgt,demand),2030,1,3:3]	-150.0
+A	scenario_tail_excess[1]	flow[(ens,demand),2030,1,1:1]	-1500.0
+A	scenario_tail_excess[1]	flow[(ens,demand),2030,1,2:2]	-1500.0
+A	scenario_tail_excess[1]	flow[(ens,demand),2030,1,3:3]	-1500.0
+A	scenario_tail_excess[1]	value_at_risk_threshold_mu	1.0
+A	scenario_tail_excess[1]	tail_excess_slack_xi[1]	1.0
+R	scenario_tail_excess[2]	0.0	Inf
+A	scenario_tail_excess[2]	flow[(ocgt,demand),2030,2,1:1]	-150.0
+A	scenario_tail_excess[2]	flow[(ocgt,demand),2030,2,2:2]	-150.0
+A	scenario_tail_excess[2]	flow[(ocgt,demand),2030,2,3:3]	-150.0
+A	scenario_tail_excess[2]	flow[(ens,demand),2030,2,1:1]	-1500.0
+A	scenario_tail_excess[2]	flow[(ens,demand),2030,2,2:2]	-1500.0
+A	scenario_tail_excess[2]	flow[(ens,demand),2030,2,3:3]	-1500.0
+A	scenario_tail_excess[2]	value_at_risk_threshold_mu	1.0
+A	scenario_tail_excess[2]	tail_excess_slack_xi[2]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ens,2030,1,1:1]	-Inf	200.0
+A	max_output_flows_limit_aggregated_vintage_method[ens,2030,1,1:1]	flow[(ens,demand),2030,1,1:1]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ens,2030,1,2:2]	-Inf	200.0
+A	max_output_flows_limit_aggregated_vintage_method[ens,2030,1,2:2]	flow[(ens,demand),2030,1,2:2]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ens,2030,1,3:3]	-Inf	200.0
+A	max_output_flows_limit_aggregated_vintage_method[ens,2030,1,3:3]	flow[(ens,demand),2030,1,3:3]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ens,2030,2,1:1]	-Inf	200.0
+A	max_output_flows_limit_aggregated_vintage_method[ens,2030,2,1:1]	flow[(ens,demand),2030,2,1:1]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ens,2030,2,2:2]	-Inf	200.0
+A	max_output_flows_limit_aggregated_vintage_method[ens,2030,2,2:2]	flow[(ens,demand),2030,2,2:2]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ens,2030,2,3:3]	-Inf	200.0
+A	max_output_flows_limit_aggregated_vintage_method[ens,2030,2,3:3]	flow[(ens,demand),2030,2,3:3]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,1,1:1]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,1,1:1]	flow[(ocgt,demand),2030,1,1:1]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,1,2:2]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,1,2:2]	flow[(ocgt,demand),2030,1,2:2]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,1,3:3]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,1,3:3]	flow[(ocgt,demand),2030,1,3:3]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,2,1:1]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,2,1:1]	flow[(ocgt,demand),2030,2,1:1]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,2,2:2]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,2,2:2]	flow[(ocgt,demand),2030,2,2:2]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,2,3:3]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ocgt,2030,2,3:3]	flow[(ocgt,demand),2030,2,3:3]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,1:1]	-Inf	80.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,1:1]	flow[(wind,demand),2030,1,1:1]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,2:2]	-Inf	80.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,2:2]	flow[(wind,demand),2030,1,2:2]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,3:3]	-Inf	80.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,3:3]	flow[(wind,demand),2030,1,3:3]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[wind,2030,2,1:1]	-Inf	10.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,2,1:1]	flow[(wind,demand),2030,2,1:1]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[wind,2030,2,2:2]	-Inf	10.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,2,2:2]	flow[(wind,demand),2030,2,2:2]	1.0
+R	max_output_flows_limit_aggregated_vintage_method[wind,2030,2,3:3]	-Inf	10.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,2,3:3]	flow[(wind,demand),2030,2,3:3]	1.0

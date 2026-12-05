@@ -1,0 +1,65 @@
+{
+  "build_seconds": [
+    30.808110200000005
+  ],
+  "process_seconds": 44.0496512,
+  "integer_variables": 0,
+  "repeat": 1,
+  "duckdb_version": "v1.4.4",
+  "warmup_seconds": 0.0,
+  "julia_version": "1.10.11",
+  "variables": 497395,
+  "constraints": 547025,
+  "threads": 1,
+  "peak_memory_bytes": 2979119104,
+  "peak_memory_bytes_after_build": 2876698624,
+  "load_seconds": [
+    1.2605572
+  ],
+  "phase_seconds": [
+    {
+      "model_assembly": 23.4726904,
+      "constraint_indices": 0.276736,
+      "highest_resolution": 0.6500194,
+      "variable_indices": 0.1621171,
+      "merged_tables": 0.4446736,
+      "partitions": 0.5595295,
+      "optional_tables_and_scenarios": 0.1888617,
+      "validation": 3.1031279,
+      "profiles": 0.7057852,
+      "lowest_resolution": 0.6029795,
+      "defaults": 0.6415899
+    }
+  ],
+  "implementation": "julia",
+  "input": "C:\\Users\\Amir\\.copilot\\session-state\\4cd8d146-a4cd-4338-9557-fdeb55f373b7\\files\\benchmark-cases\\EU-small-30rp",
+  "nonzeros": 1310127,
+  "objective_constant": 0.0,
+  "audit_seconds": 3.8438609,
+  "using_seconds": 2.8433596,
+  "script_started_unix": 1796476983.115,
+  "case": "EU-small-30rp",
+  "sample": 1,
+  "mode": "cold",
+  "wall_seconds": 44.895664900075644,
+  "stages": {
+    "runtime_startup": 0.18625307083129883,
+    "packages": 2.8433596,
+    "warmup": 0.0,
+    "load": 1.2605572,
+    "defaults": 0.6415899,
+    "optional_tables_and_scenarios": 0.1888617,
+    "validation": 3.1031279,
+    "partitions": 0.5595295,
+    "merged_tables": 0.4446736,
+    "lowest_resolution": 0.6029795,
+    "highest_resolution": 0.6500194,
+    "variable_indices": 0.1621171,
+    "constraint_indices": 0.276736,
+    "profiles_and_model_assembly": 24.178475600000002,
+    "audit": 3.8438609,
+    "gurobi_load": 0.0,
+    "solver": 0.0,
+    "other_process": 5.953523929244341
+  }
+}

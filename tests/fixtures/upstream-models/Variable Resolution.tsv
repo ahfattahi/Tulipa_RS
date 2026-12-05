@@ -1,0 +1,129 @@
+C	0.0
+V	flow[(balance,demand),2030,1,1:3]	-Inf	Inf	false	0.00030000000000000003
+V	flow[(balance,demand),2030,1,4:6]	-Inf	Inf	false	0.00030000000000000003
+V	flow[(H2,ccgt),2030,1,1:6]	0.0	Inf	false	0.06
+V	flow[(wind,balance),2030,1,1:2]	0.0	Inf	false	0.01
+V	flow[(wind,balance),2030,1,3:6]	0.0	Inf	false	0.02
+V	flow[(wind,phs),2030,1,1:3]	0.0	Inf	false	0.006
+V	flow[(wind,phs),2030,1,4:6]	0.0	Inf	false	0.006
+V	flow[(phs,balance),2030,1,1:4]	0.0	Inf	false	0.004
+V	flow[(phs,balance),2030,1,5:6]	0.0	Inf	false	0.002
+V	flow[(ccgt,balance),2030,1,1:1]	0.0	Inf	false	0.05
+V	flow[(ccgt,balance),2030,1,2:2]	0.0	Inf	false	0.05
+V	flow[(ccgt,balance),2030,1,3:3]	0.0	Inf	false	0.05
+V	flow[(ccgt,balance),2030,1,4:4]	0.0	Inf	false	0.05
+V	flow[(ccgt,balance),2030,1,5:5]	0.0	Inf	false	0.05
+V	flow[(ccgt,balance),2030,1,6:6]	0.0	Inf	false	0.05
+V	assets_decommission[H2,2030,2030]	0.0	Inf	false	0.0
+V	assets_decommission[ccgt,2030,2030]	0.0	Inf	false	0.0
+V	assets_decommission[wind,2030,2030]	0.0	Inf	false	0.0
+V	assets_decommission[phs,2030,2030]	0.0	Inf	false	0.0
+V	flows_decommission[("balance", "demand"),2030,2030]	0.0	Inf	false	0.0
+V	storage_level_intra_rep_period[phs,2030,1,1:6]	0.0	Inf	false	0.0
+R	consumer_balance[balance,2030,1,1:1]	0.0	0.0
+A	consumer_balance[balance,2030,1,1:1]	flow[(balance,demand),2030,1,1:3]	-1.0
+A	consumer_balance[balance,2030,1,1:1]	flow[(wind,balance),2030,1,1:2]	1.0
+A	consumer_balance[balance,2030,1,1:1]	flow[(phs,balance),2030,1,1:4]	1.0
+A	consumer_balance[balance,2030,1,1:1]	flow[(ccgt,balance),2030,1,1:1]	1.0
+R	consumer_balance[balance,2030,1,2:2]	0.0	0.0
+A	consumer_balance[balance,2030,1,2:2]	flow[(balance,demand),2030,1,1:3]	-1.0
+A	consumer_balance[balance,2030,1,2:2]	flow[(wind,balance),2030,1,1:2]	1.0
+A	consumer_balance[balance,2030,1,2:2]	flow[(phs,balance),2030,1,1:4]	1.0
+A	consumer_balance[balance,2030,1,2:2]	flow[(ccgt,balance),2030,1,2:2]	1.0
+R	consumer_balance[balance,2030,1,3:3]	0.0	0.0
+A	consumer_balance[balance,2030,1,3:3]	flow[(balance,demand),2030,1,1:3]	-1.0
+A	consumer_balance[balance,2030,1,3:3]	flow[(wind,balance),2030,1,3:6]	1.0
+A	consumer_balance[balance,2030,1,3:3]	flow[(phs,balance),2030,1,1:4]	1.0
+A	consumer_balance[balance,2030,1,3:3]	flow[(ccgt,balance),2030,1,3:3]	1.0
+R	consumer_balance[balance,2030,1,4:4]	0.0	0.0
+A	consumer_balance[balance,2030,1,4:4]	flow[(balance,demand),2030,1,4:6]	-1.0
+A	consumer_balance[balance,2030,1,4:4]	flow[(wind,balance),2030,1,3:6]	1.0
+A	consumer_balance[balance,2030,1,4:4]	flow[(phs,balance),2030,1,1:4]	1.0
+A	consumer_balance[balance,2030,1,4:4]	flow[(ccgt,balance),2030,1,4:4]	1.0
+R	consumer_balance[balance,2030,1,5:5]	0.0	0.0
+A	consumer_balance[balance,2030,1,5:5]	flow[(balance,demand),2030,1,4:6]	-1.0
+A	consumer_balance[balance,2030,1,5:5]	flow[(wind,balance),2030,1,3:6]	1.0
+A	consumer_balance[balance,2030,1,5:5]	flow[(phs,balance),2030,1,5:6]	1.0
+A	consumer_balance[balance,2030,1,5:5]	flow[(ccgt,balance),2030,1,5:5]	1.0
+R	consumer_balance[balance,2030,1,6:6]	0.0	0.0
+A	consumer_balance[balance,2030,1,6:6]	flow[(balance,demand),2030,1,4:6]	-1.0
+A	consumer_balance[balance,2030,1,6:6]	flow[(wind,balance),2030,1,3:6]	1.0
+A	consumer_balance[balance,2030,1,6:6]	flow[(phs,balance),2030,1,5:6]	1.0
+A	consumer_balance[balance,2030,1,6:6]	flow[(ccgt,balance),2030,1,6:6]	1.0
+R	consumer_balance[demand,2030,1,1:3]	85.0	85.0
+A	consumer_balance[demand,2030,1,1:3]	flow[(balance,demand),2030,1,1:3]	1.0
+R	consumer_balance[demand,2030,1,4:6]	69.99999999999999	69.99999999999999
+A	consumer_balance[demand,2030,1,4:6]	flow[(balance,demand),2030,1,4:6]	1.0
+R	balance_storage_rep_period[phs,2030,1,1:6]	0.0	0.0
+A	balance_storage_rep_period[phs,2030,1,1:6]	flow[(wind,phs),2030,1,1:3]	-2.7
+A	balance_storage_rep_period[phs,2030,1,1:6]	flow[(wind,phs),2030,1,4:6]	-2.7
+A	balance_storage_rep_period[phs,2030,1,1:6]	flow[(phs,balance),2030,1,1:4]	4.444444444444445
+A	balance_storage_rep_period[phs,2030,1,1:6]	flow[(phs,balance),2030,1,5:6]	2.2222222222222223
+A	balance_storage_rep_period[phs,2030,1,1:6]	storage_level_intra_rep_period[phs,2030,1,1:6]	1.0
+R	conversion_balance[ccgt,2030,1,1:6]	0.0	0.0
+A	conversion_balance[ccgt,2030,1,1:6]	flow[(H2,ccgt),2030,1,1:6]	3.0
+A	conversion_balance[ccgt,2030,1,1:6]	flow[(ccgt,balance),2030,1,1:1]	-1.0
+A	conversion_balance[ccgt,2030,1,1:6]	flow[(ccgt,balance),2030,1,2:2]	-1.0
+A	conversion_balance[ccgt,2030,1,1:6]	flow[(ccgt,balance),2030,1,3:3]	-1.0
+A	conversion_balance[ccgt,2030,1,1:6]	flow[(ccgt,balance),2030,1,4:4]	-1.0
+A	conversion_balance[ccgt,2030,1,1:6]	flow[(ccgt,balance),2030,1,5:5]	-1.0
+A	conversion_balance[ccgt,2030,1,1:6]	flow[(ccgt,balance),2030,1,6:6]	-1.0
+R	min_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,1:3]	-200.0	Inf
+A	min_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,1:3]	flow[(balance,demand),2030,1,1:3]	1.0
+A	min_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,1:3]	flows_decommission[("balance", "demand"),2030,2030]	-200.0
+R	min_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,4:6]	-200.0	Inf
+A	min_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,4:6]	flow[(balance,demand),2030,1,4:6]	1.0
+A	min_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,4:6]	flows_decommission[("balance", "demand"),2030,2030]	-200.0
+R	max_output_flows_limit_aggregated_vintage_method[H2,2030,1,1:6]	-Inf	400.0
+A	max_output_flows_limit_aggregated_vintage_method[H2,2030,1,1:6]	flow[(H2,ccgt),2030,1,1:6]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[H2,2030,1,1:6]	assets_decommission[H2,2030,2030]	400.0
+R	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,1:1]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,1:1]	flow[(ccgt,balance),2030,1,1:1]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,1:1]	assets_decommission[ccgt,2030,2030]	100.0
+R	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,2:2]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,2:2]	flow[(ccgt,balance),2030,1,2:2]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,2:2]	assets_decommission[ccgt,2030,2030]	100.0
+R	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,3:3]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,3:3]	flow[(ccgt,balance),2030,1,3:3]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,3:3]	assets_decommission[ccgt,2030,2030]	100.0
+R	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,4:4]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,4:4]	flow[(ccgt,balance),2030,1,4:4]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,4:4]	assets_decommission[ccgt,2030,2030]	100.0
+R	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,5:5]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,5:5]	flow[(ccgt,balance),2030,1,5:5]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,5:5]	assets_decommission[ccgt,2030,2030]	100.0
+R	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,6:6]	-Inf	100.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,6:6]	flow[(ccgt,balance),2030,1,6:6]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[ccgt,2030,1,6:6]	assets_decommission[ccgt,2030,2030]	100.0
+R	max_output_flows_limit_aggregated_vintage_method[phs,2030,1,1:4]	-Inf	25.0
+A	max_output_flows_limit_aggregated_vintage_method[phs,2030,1,1:4]	flow[(phs,balance),2030,1,1:4]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[phs,2030,1,1:4]	assets_decommission[phs,2030,2030]	25.0
+R	max_output_flows_limit_aggregated_vintage_method[phs,2030,1,5:6]	-Inf	25.0
+A	max_output_flows_limit_aggregated_vintage_method[phs,2030,1,5:6]	flow[(phs,balance),2030,1,5:6]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[phs,2030,1,5:6]	assets_decommission[phs,2030,2030]	25.0
+R	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,1:2]	-Inf	11.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,1:2]	flow[(wind,balance),2030,1,1:2]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,1:2]	flow[(wind,phs),2030,1,1:3]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,1:2]	assets_decommission[wind,2030,2030]	5.5
+R	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,3:3]	-Inf	11.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,3:3]	flow[(wind,balance),2030,1,3:6]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,3:3]	flow[(wind,phs),2030,1,1:3]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,3:3]	assets_decommission[wind,2030,2030]	5.5
+R	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,4:6]	-Inf	10.333333333333334
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,4:6]	flow[(wind,balance),2030,1,3:6]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,4:6]	flow[(wind,phs),2030,1,4:6]	1.0
+A	max_output_flows_limit_aggregated_vintage_method[wind,2030,1,4:6]	assets_decommission[wind,2030,2030]	5.166666666666667
+R	max_input_flows_limit_aggregated_vintage_method[phs,2030,1,1:3]	-Inf	25.0
+A	max_input_flows_limit_aggregated_vintage_method[phs,2030,1,1:3]	flow[(wind,phs),2030,1,1:3]	1.0
+A	max_input_flows_limit_aggregated_vintage_method[phs,2030,1,1:3]	assets_decommission[phs,2030,2030]	25.0
+R	max_input_flows_limit_aggregated_vintage_method[phs,2030,1,4:6]	-Inf	25.0
+A	max_input_flows_limit_aggregated_vintage_method[phs,2030,1,4:6]	flow[(wind,phs),2030,1,4:6]	1.0
+A	max_input_flows_limit_aggregated_vintage_method[phs,2030,1,4:6]	assets_decommission[phs,2030,2030]	25.0
+R	max_storage_level_intra_rep_period_limit[phs,2030,1,1:6]	-Inf	150.0
+A	max_storage_level_intra_rep_period_limit[phs,2030,1,1:6]	storage_level_intra_rep_period[phs,2030,1,1:6]	1.0
+R	max_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,1:3]	-Inf	200.0
+A	max_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,1:3]	flow[(balance,demand),2030,1,1:3]	1.0
+A	max_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,1:3]	flows_decommission[("balance", "demand"),2030,2030]	200.0
+R	max_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,4:6]	-Inf	200.0
+A	max_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,4:6]	flow[(balance,demand),2030,1,4:6]	1.0
+A	max_transport_flow_limit_aggregated_vintage_method[(balance,demand),2030,1,4:6]	flows_decommission[("balance", "demand"),2030,2030]	200.0

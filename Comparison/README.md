@@ -1,0 +1,190 @@
+# Rust vs Julia: matched-release, validated comparison
+
+Both implementations use **DuckDB engine v1.4.4**, with **input validation
+enabled**, **one DuckDB thread**, and the pinned TulipaEnergyModel.jl commit
+`c5c1b11bb409f74ddcfcdb8d9e41438f5ed66df4`. Julia runs in a fresh process
+without application warm-up. Its runtime startup, imports and JIT compilation
+are included and itemized, not hidden.
+
+These final measurements replace the earlier comparisons that omitted Rust
+validation, used different DuckDB releases, or overlapped another session's
+builds. All final samples ran sequentially after implementation and testing
+stopped. Source/executable fingerprints were checked before and after the cohort.
+
+## Summary
+
+Medians of **two fresh-process samples per implementation and case**.
+Memory is the peak working set/RSS through construction in decimal GB.
+
+| Case | Implementation | CSV load + validated build | Startup + imports + load + build | Full process wall time | Memory through build |
+|---|---|---:|---:|---:|---:|
+| Small | Rust, 1 worker | 6.347 s | **6.596 s** | 7.316 s | 0.630 GB |
+| Small | Rust, 8 workers | 4.002 s | **4.019 s** | 4.174 s | 0.664 GB |
+| Small | Julia | 36.107 s | **39.234 s** | 49.979 s | 2.993 GB |
+| Big | Rust, 1 worker | 70.039 s | **70.055 s** | 81.747 s | 7.260 GB |
+| Big | Rust, 8 workers | 55.396 s | **55.413 s** | 58.348 s | 7.464 GB |
+| Big | Julia | 794.593 s | **797.807 s** | 874.095 s | 23.297 GB |
+
+The startup-inclusive pipeline is approximately **5.9x faster** in serial Rust
+and **9.8x faster** with eight Rust workers on the small case; **11.4x** and
+**14.4x**, respectively, on the big case. These ratios are specific to these
+cases and configurations, not universal scaling or solver-performance claims.
+
+The startup-inclusive subtotal includes runtime initialization, package imports,
+CSV loading and every build phase, including JIT compilation triggered there.
+It excludes diagnostic auditing, Gurobi loading, process teardown and untimed
+bookkeeping. The full-process column includes all of those costs.
+Rust serial samples include a Gurobi load-only check; parallel Rust samples
+do not. Julia includes a model audit. Therefore full-process ratios alone are
+not clean compiler speedups.
+
+| Case | Variables | Integer variables | Structural constraints | Nonzeros |
+|---|---:|---:|---:|---:|
+| EU-small-30rp | 497,395 | 0 | 547,025 | 1,310,127 |
+| EU-big-x4 | 6,471,820 | 0 | 6,952,580 | 15,955,720 |
+
+All six samples for each case have identical counts. The small case is below
+one million variables; the big case exceeds six million.
+
+| Case | Rust serial load + build samples | Rust parallel samples | Julia samples |
+|---|---|---|---|
+| Small | 6.555 / 6.139 s | 4.036 / 3.968 s | 36.462 / 35.752 s |
+| Big | 71.883 / 68.194 s | 54.050 / 56.741 s | 798.350 / 790.835 s |
+
+## Chart-ready phase timings
+
+Use the unrounded [wide CSV](results/final-cold/timings-wide.csv) or
+[long CSV](results/final-cold/timings-long.csv) to create stacked bars.
+The wide CSV has **12 sample rows**; the long CSV has **228 stage rows**,
+including parallel Rust. Each sample's disjoint stages sum to its externally
+measured process wall time, verified within `1e-9` seconds.
+
+Below are stage medians for serial Rust and Julia, in seconds.
+
+| Stage | Small Rust | Small Julia | Big Rust | Big Julia |
+|---|---:|---:|---:|---:|
+| Runtime startup | 0.250 | 0.199 | 0.016 | 0.203 |
+| Package imports, excluding measured JIT | 0.000 | 2.773 | 0.000 | 2.850 |
+| Application warm-up | 0.000 | 0.000 | 0.000 | 0.000 |
+| Measured JIT compilation | 0.000 | 18.266 | 0.000 | 17.798 |
+| CSV loading, excluding measured JIT | 0.344 | 0.753 | 0.759 | 1.599 |
+| Defaults | 0.105 | 0.124 | 0.188 | 0.237 |
+| Optional tables and scenarios | 0.030 | 0.030 | 0.029 | 0.031 |
+| Data validation | 0.112 | 0.556 | 0.182 | 0.640 |
+| Partitions | 0.337 | 0.386 | 4.689 | 4.149 |
+| Merged tables | 0.329 | 0.575 | 6.186 | 8.165 |
+| Lowest resolution | 0.273 | 0.716 | 4.891 | 9.828 |
+| Highest resolution | 0.552 | 0.763 | 12.251 | 13.514 |
+| Variable indices | 0.118 | 0.197 | 1.544 | 1.865 |
+| Constraint indices | 0.170 | 0.314 | 1.767 | 2.195 |
+| Profiles and model assembly | 3.976 | 14.438 | 37.545 | 735.677 |
+| Diagnostic audit | 0.000 | 3.352 | 0.000 | 62.897 |
+| Gurobi model loading only | 0.581 | 0.000 | 9.642 | 0.000 |
+| Optimization | 0.000 | 0.000 | 0.000 | 0.000 |
+| Other process overhead | 0.139 | 6.537 | 2.058 | 12.445 |
+
+### Accounting details
+
+- **Runtime startup** is measured externally, from process launch to the first
+  timestamp in the executable/script.
+- Julia's `Base.cumulative_compile_timing` measures compilation triggered inside
+  imports, loading, build phases and auditing. Those deltas are subtracted from
+  their parent phases and collected into **JIT compilation**, avoiding double
+  counting. Raw JSON retains the inclusive phase times and `jit/<phase>` deltas.
+  Compilation outside those instrumented sections remains in other overhead.
+- No `Tiny` warm-up is performed. Installed/precompiled packages and OS file
+  caches are retained: these are cold application processes, not cold-disk
+  tests. No shared-machine caches were flushed.
+- Julia prepares profiles eagerly; Rust accesses them during assembly.
+  **Profiles and model assembly** is the comparable combined stage.
+- Raw Rust JSON also reports variable, constraint-family and objective
+  subphases. These are nested timings: **do not add them to their parent stages**.
+  In parallel mode, summed family times may exceed elapsed assembly time.
+- **Other process overhead** is the measured residual: argument/script setup,
+  connection creation, GC, destruction, output and untimed bookkeeping.
+- Memory includes runtime/package/compiler memory through construction.
+  Later Gurobi/audit peaks are available separately in raw JSON.
+- The initial export mislabeled parallel samples as `rust`. Their labels were
+  corrected to `rust-parallel` after measurement and the CSVs regenerated;
+  no measured times, compiler source, executable or measurement fingerprints
+  were changed. The runner now preserves variant labels directly.
+
+## Correctness and conversion status
+
+The Rust compiler validates by default using the pinned upstream's rules.
+Validation, formulation compilation, solver adapters, objective breakdown,
+primal/dual persistence, CSV export, rolling horizon and CLI are implemented.
+All **62 mapped upstream source files** have integrated counterparts.
+
+Final verification:
+
+- **196 regular tests pass**, with both native solver features enabled.
+- **Four external-HiGHS tests** and **nine opt-in tutorial/benchmark tests**
+  pass with their runtime and upstream input paths configured.
+- All test targets compile without solver features; formatting passes.
+- Clippy completes with warnings and `-A clippy::approx_constant` for literal
+  reference values.
+- Full sparse differential comparisons cover **all 14 upstream input datasets**:
+  bounds, integrality, objective coefficients/constants, row bounds and every
+  nonzero. Validation diagnostics, objective expressions, dual attachments,
+  persistence and rolling state have additional reference tests.
+
+This establishes mathematical/data compatibility for the stated coverage,
+not a Rust implementation of JuMP's symbolic API or a proof for every input.
+Five opt-in exclusions remain: three tutorials use the separate, unported
+TulipaClustering package; one expects a particular nonunique rolling storage
+trajectory; and one launches nested lints, which were run directly instead.
+The rolling summary now matches upstream, and the stitched solution has
+independent feasibility/objective checks. Nonunique primal/dual solutions and
+database row ordering need not be identical between implementations.
+
+Gurobi 13 loaded both benchmark sizes successfully in both serial samples.
+Its variable, row and nonzero counts exactly matched the Rust model.
+**Neither benchmark model was optimized with Gurobi or HiGHS.**
+Matching large-case counts is a structural sanity check, not a full six-million-
+variable coefficient comparison.
+
+## Cases and reproduction
+
+The cases derive from upstream `benchmark/EU`:
+
+- **EU-small-30rp:** retain 30 representative periods; remap removed periods
+  modulo 30 and aggregate mapping weights.
+- **EU-big-x4:** four independent copies of the full network, with suffixed asset
+  names and shared profiles. These are independent networks, not scenarios.
+
+Generated input folders remain outside the repository. Recreate them using
+absolute local paths for the placeholders below:
+
+```powershell
+git clone https://github.com/TulipaEnergy/TulipaEnergyModel.jl.git <upstream>
+git -C <upstream> checkout c5c1b11bb409f74ddcfcdb8d9e41438f5ed66df4
+julia Comparison\scripts\pin_duckdb.jl <environment> <upstream>
+python Comparison\scripts\make_cases.py <upstream>\benchmark\EU <cases>\EU-small-30rp --rep-periods 30
+python Comparison\scripts\make_cases.py <upstream>\benchmark\EU <cases>\EU-big-x4 --copies 4
+cargo build --release --all-features --example benchmark
+python Comparison\scripts\run_benchmarks.py --rust target\release\examples\benchmark.exe --julia <julia.exe> --project <environment> --cases <cases> --output Comparison\results\new-run --samples 2
+```
+
+The runner measures all variants sequentially, checks actual engine/thread
+settings, equal counts, required size thresholds and stable fingerprints.
+Keep other builds/tests stopped until the cohort finishes. Configure native
+solver DLL search paths and a Gurobi license before running.
+
+| Environment | Version/configuration |
+|---|---|
+| CPU | AMD Ryzen Threadripper PRO 3995WX, 64 cores / 128 logical processors |
+| Installed memory | 512 GB |
+| OS | Windows 11 Education, x64 |
+| Rust / Cargo | 1.100.1, Windows GNU LLVM toolchain, release build |
+| Julia | 1.10.11, one Julia thread, startup file disabled |
+| DuckDB engine, both sides | v1.4.4; one DuckDB thread |
+| Rust DuckDB crate | 1.4.4, bundled |
+| DuckDB.jl / DuckDB_jll | 1.4.4 / 1.4.4+0 |
+| JuMP / TulipaIO | 1.32.1 / 0.5.3 |
+| Gurobi | 13, model loading only |
+
+Older results remain in [results](results) for traceability; only
+[final-cold](results/final-cold) supplies this report. Earlier presentation
+scripts/charts use historical results and were not regenerated. The separate
+local TNO template checkout is excluded from the repository.

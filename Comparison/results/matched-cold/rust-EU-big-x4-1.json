@@ -1,0 +1,71 @@
+{
+  "implementation": "rust",
+  "script_started_unix": 1796477027.8477557,
+  "input": "C:\\Users\\Amir\\.copilot\\session-state\\4cd8d146-a4cd-4338-9557-fdeb55f373b7\\files\\benchmark-cases\\EU-big-x4",
+  "repeat": 1,
+  "load_seconds": [
+    0.7259872
+  ],
+  "build_seconds": [
+    75.0791437
+  ],
+  "phase_seconds": [
+    {
+      "availability_expressions": 0.3199449,
+      "constraint_indices": 4.6767774,
+      "constraints": 29.1495492,
+      "defaults": 0.1716354,
+      "highest_resolution": 11.1597334,
+      "lowest_resolution": 2.8135788,
+      "matrix_finalization": 1.3795111,
+      "merged_tables": 4.7680599,
+      "objective_and_risk": 4.3120411,
+      "optional_tables_and_scenarios": 0.0340669,
+      "partitions": 4.3752515,
+      "validation": 0.3284032,
+      "variable_indices": 3.6257132,
+      "variables": 7.9572613
+    }
+  ],
+  "duckdb_version": "v1.4.4",
+  "variables": 6471820,
+  "integer_variables": 0,
+  "constraints": 6952580,
+  "anonymous_constraints": 0,
+  "nonzeros": 15955720,
+  "objective_constant": 0.0,
+  "peak_memory_bytes_after_build": 7595778048,
+  "gurobi_load": {
+    "ok": true,
+    "seconds": 9.60719,
+    "variables": 6471820,
+    "constraints": 6952580,
+    "nonzeros": 15955720
+  },
+  "peak_memory_bytes": 9357402112,
+  "process_seconds": 85.4584392,
+  "case": "EU-big-x4",
+  "sample": 1,
+  "mode": "cold",
+  "wall_seconds": 91.16475250013173,
+  "stages": {
+    "runtime_startup": 0.022866487503051758,
+    "packages": 0.0,
+    "warmup": 0.0,
+    "load": 0.7259872,
+    "defaults": 0.1716354,
+    "optional_tables_and_scenarios": 0.0340669,
+    "validation": 0.3284032,
+    "partitions": 4.3752515,
+    "merged_tables": 4.7680599,
+    "lowest_resolution": 2.8135788,
+    "highest_resolution": 11.1597334,
+    "variable_indices": 3.6257132,
+    "constraint_indices": 4.6767774,
+    "profiles_and_model_assembly": 43.1183076,
+    "audit": 0.0,
+    "gurobi_load": 9.60719,
+    "solver": 0.0,
+    "other_process": 5.737181512628666
+  }
+}

@@ -1,0 +1,10 @@
+CREATE TABLE model_parameters (power_system_base DOUBLE);
+INSERT INTO model_parameters VALUES (100);
+CREATE TABLE cons_dc_power_flow (id BIGINT, from_asset VARCHAR, to_asset VARCHAR, milestone_year INTEGER, rep_period INTEGER, time_block_start INTEGER, time_block_end INTEGER);
+INSERT INTO cons_dc_power_flow VALUES (1, 'a', 'b', 2030, 1, 2, 2), (2, 'a', 'b', 2030, 1, 3, 3);
+CREATE TABLE var_flow (id BIGINT, from_asset VARCHAR, to_asset VARCHAR, milestone_year INTEGER, rep_period INTEGER, time_block_start INTEGER, time_block_end INTEGER);
+INSERT INTO var_flow VALUES (1, 'a', 'b', 2030, 1, 1, 4);
+CREATE TABLE var_electricity_angle (id BIGINT, asset VARCHAR, milestone_year INTEGER, rep_period INTEGER, time_block_start INTEGER, time_block_end INTEGER);
+INSERT INTO var_electricity_angle VALUES (1, 'a', 2030, 1, 1, 4), (2, 'b', 2030, 1, 1, 2), (3, 'b', 2030, 1, 3, 4);
+CREATE TABLE flow_milestone (from_asset VARCHAR, to_asset VARCHAR, milestone_year INTEGER, reactance DOUBLE);
+INSERT INTO flow_milestone VALUES ('a', 'b', 2030, 0.2);
