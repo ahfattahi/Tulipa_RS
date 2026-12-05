@@ -13,7 +13,9 @@ stopped. Source/executable fingerprints were checked before and after the cohort
 
 ## Summary
 
-Medians of **two fresh-process samples per implementation and case**.
+Small and big results are medians of **two fresh-process samples per
+implementation and case**. Huge results are **one fresh-process observation
+per implementation**, measured in a later cohort on the same machine.
 Memory is the peak working set/RSS through construction in decimal GB.
 
 | Case | Implementation | CSV load + validated build | Startup + imports + load + build | Full process wall time | Memory through build |
@@ -24,11 +26,17 @@ Memory is the peak working set/RSS through construction in decimal GB.
 | Big | Rust, 1 worker | 70.039 s | **70.055 s** | 81.747 s | 7.260 GB |
 | Big | Rust, 8 workers | 55.396 s | **55.413 s** | 58.348 s | 7.464 GB |
 | Big | Julia | 794.593 s | **797.807 s** | 874.095 s | 23.297 GB |
+| Huge | Rust, 1 worker | 151.592 s | **151.612 s** | 181.250 s | 14.590 GB |
+| Huge | Rust, 8 workers | 130.116 s | **130.136 s** | 143.292 s | 14.786 GB |
+| Huge | Julia | 2,912.026 s | **2,915.182 s** | 3,147.654 s | 41.560 GB |
 
 The startup-inclusive pipeline is approximately **5.9x faster** in serial Rust
 and **9.8x faster** with eight Rust workers on the small case; **11.4x** and
 **14.4x**, respectively, on the big case. These ratios are specific to these
 cases and configurations, not universal scaling or solver-performance claims.
+On the huge case, the observed startup-inclusive ratios are **19.2x** and
+**22.4x**, respectively. Julia's full process took approximately **52.5 minutes**.
+One observation per implementation is not enough to estimate variance.
 
 The startup-inclusive subtotal includes runtime initialization, package imports,
 CSV loading and every build phase, including JIT compilation triggered there.
@@ -42,21 +50,26 @@ not clean compiler speedups.
 |---|---:|---:|---:|---:|
 | EU-small-30rp | 497,395 | 0 | 547,025 | 1,310,127 |
 | EU-big-x4 | 6,471,820 | 0 | 6,952,580 | 15,955,720 |
+| EU-huge-x8 | 12,943,640 | 0 | 13,905,160 | 31,911,440 |
 
-All six samples for each case have identical counts. The small case is below
-one million variables; the big case exceeds six million.
+All samples for each case have identical counts. The small case is below
+one million variables; the big case exceeds six million. The huge case has
+more than **12 million variables and 12 million constraints**, as requested.
 
 | Case | Rust serial load + build samples | Rust parallel samples | Julia samples |
 |---|---|---|---|
 | Small | 6.555 / 6.139 s | 4.036 / 3.968 s | 36.462 / 35.752 s |
 | Big | 71.883 / 68.194 s | 54.050 / 56.741 s | 798.350 / 790.835 s |
+| Huge | 151.592 s | 130.116 s | 2,912.026 s |
 
 ## Chart-ready phase timings
 
-Use the unrounded [wide CSV](results/final-cold/timings-wide.csv) or
-[long CSV](results/final-cold/timings-long.csv) to create stacked bars.
-The wide CSV has **12 sample rows**; the long CSV has **228 stage rows**,
-including parallel Rust. Each sample's disjoint stages sum to its externally
+Use the combined unrounded [wide CSV](results/timings-wide.csv) or
+[long CSV](results/timings-long.csv) to create stacked bars across all three sizes.
+The wide CSV has **15 sample rows**; the long CSV has **285 stage rows**,
+including parallel Rust. They retain the original 12 small/big observations
+and add three huge observations, without replacing or averaging raw samples.
+Each sample's disjoint stages sum to its externally
 measured process wall time, verified within `1e-9` seconds.
 
 Below are stage medians for serial Rust and Julia, in seconds.
@@ -82,6 +95,38 @@ Below are stage medians for serial Rust and Julia, in seconds.
 | Gurobi model loading only | 0.581 | 0.000 | 9.642 | 0.000 |
 | Optimization | 0.000 | 0.000 | 0.000 | 0.000 |
 | Other process overhead | 0.139 | 6.537 | 2.058 | 12.445 |
+
+### Huge case: measured phase times
+
+These are single observations in seconds, not medians.
+
+| Stage | Rust, 1 worker | Rust, 8 workers | Julia |
+|---|---:|---:|---:|
+| Runtime startup | 0.020 | 0.020 | 0.183 |
+| Package imports, excluding measured JIT | 0.000 | 0.000 | 2.814 |
+| Application warm-up | 0.000 | 0.000 | 0.000 |
+| Measured JIT compilation | 0.000 | 0.000 | 18.997 |
+| CSV loading, excluding measured JIT | 1.077 | 0.947 | 1.801 |
+| Defaults | 0.260 | 0.260 | 0.337 |
+| Optional tables and scenarios | 0.028 | 0.030 | 0.030 |
+| Data validation | 0.219 | 0.222 | 0.735 |
+| Partitions | 10.247 | 9.002 | 10.335 |
+| Merged tables | 15.676 | 12.856 | 16.983 |
+| Lowest resolution | 9.726 | 9.195 | 21.026 |
+| Highest resolution | 24.693 | 25.996 | 31.242 |
+| Variable indices | 2.574 | 3.209 | 4.714 |
+| Constraint indices | 3.210 | 3.741 | 4.775 |
+| Profiles and model assembly | 83.866 | 64.642 | 2,802.195 |
+| Diagnostic audit | 0.000 | 0.000 | 199.303 |
+| Gurobi model loading only | 22.607 | 0.000 | 0.000 |
+| Optimization | 0.000 | 0.000 | 0.000 |
+| Other process overhead | 7.047 | 13.173 | 32.183 |
+
+The huge cohort's raw JSON/logs and separate timing exports are in
+[final-huge-cold](results/final-huge-cold). The runner's own processes did not
+overlap. This is a shared Windows machine: a short additional Julia process
+was observed late in the long Julia measurement. These single-sample timings
+must not be presented as a controlled, noise-free performance experiment.
 
 ### Accounting details
 
@@ -138,11 +183,11 @@ The rolling summary now matches upstream, and the stitched solution has
 independent feasibility/objective checks. Nonunique primal/dual solutions and
 database row ordering need not be identical between implementations.
 
-Gurobi 13 loaded both benchmark sizes successfully in both serial samples.
+Gurobi 13 loaded all three benchmark sizes successfully in the serial samples.
 Its variable, row and nonzero counts exactly matched the Rust model.
 **Neither benchmark model was optimized with Gurobi or HiGHS.**
-Matching large-case counts is a structural sanity check, not a full six-million-
-variable coefficient comparison.
+Matching large-case counts is a structural sanity check, not a full six- or
+twelve-million-variable coefficient comparison.
 
 ## Cases and reproduction
 
@@ -152,6 +197,8 @@ The cases derive from upstream `benchmark/EU`:
   modulo 30 and aggregate mapping weights.
 - **EU-big-x4:** four independent copies of the full network, with suffixed asset
   names and shared profiles. These are independent networks, not scenarios.
+- **EU-huge-x8:** eight independent copies of the full network, using the same
+  asset-name suffix and shared-profile scheme as the big case.
 
 Generated input folders remain outside the repository. Recreate them using
 absolute local paths for the placeholders below:
@@ -162,9 +209,16 @@ git -C <upstream> checkout c5c1b11bb409f74ddcfcdb8d9e41438f5ed66df4
 julia Comparison\scripts\pin_duckdb.jl <environment> <upstream>
 python Comparison\scripts\make_cases.py <upstream>\benchmark\EU <cases>\EU-small-30rp --rep-periods 30
 python Comparison\scripts\make_cases.py <upstream>\benchmark\EU <cases>\EU-big-x4 --copies 4
+python Comparison\scripts\make_cases.py <upstream>\benchmark\EU <cases>\EU-huge-x8 --copies 8
 cargo build --release --all-features --example benchmark
 python Comparison\scripts\run_benchmarks.py --rust target\release\examples\benchmark.exe --julia <julia.exe> --project <environment> --cases <cases> --output Comparison\results\new-run --samples 2
+python Comparison\scripts\run_benchmarks.py --rust target\release\examples\benchmark.exe --julia <julia.exe> --project <environment> --cases <cases> --output Comparison\results\new-huge-run --case EU-huge-x8 --samples 1
 ```
+
+Without `--case`, the runner retains its original small/big selection.
+Repeat `--case` to select several sizes. The huge size guard checks both
+variable and constraint counts against 12 million; three focused Python tests
+cover the threshold, cross-implementation count mismatch and missing samples.
 
 The runner measures all variants sequentially, checks actual engine/thread
 settings, equal counts, required size thresholds and stable fingerprints.
@@ -184,7 +238,8 @@ solver DLL search paths and a Gurobi license before running.
 | JuMP / TulipaIO | 1.32.1 / 0.5.3 |
 | Gurobi | 13, model loading only |
 
-Older results remain in [results](results) for traceability; only
-[final-cold](results/final-cold) supplies this report. Earlier presentation
+Older results remain in [results](results) for traceability;
+[final-cold](results/final-cold) supplies the small/big data and
+[final-huge-cold](results/final-huge-cold) supplies the huge data. Earlier presentation
 scripts/charts use historical results and were not regenerated. The separate
 local TNO template checkout is excluded from the repository.

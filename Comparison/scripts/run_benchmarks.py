@@ -14,6 +14,7 @@ STAGES = [
     "profiles_and_model_assembly", "audit", "gurobi_load", "solver", "other_process",
 ]
 PARALLEL_THREADS = 8
+CASES = ["EU-small-30rp", "EU-big-x4", "EU-huge-x8"]
 
 
 def fingerprint(paths):
@@ -100,6 +101,20 @@ def write_timings(results, output):
                                  result["mode"], stage, seconds])
 
 
+def validate_case(results, case):
+    selected = [result for result in results if result["case"] == case]
+    counts = {(r["variables"], r["integer_variables"], r["constraints"], r["nonzeros"])
+              for r in selected}
+    if len(counts) != 1:
+        raise RuntimeError(f"Missing or differing model counts for {case}: {counts}")
+    variables = selected[0]["variables"]
+    constraints = selected[0]["constraints"]
+    if (case == "EU-small-30rp" and variables >= 1_000_000 or
+            case == "EU-big-x4" and variables <= 5_000_000 or
+            case == "EU-huge-x8" and (variables < 12_000_000 or constraints < 12_000_000)):
+        raise RuntimeError(f"Required size threshold not met: {case}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rust", required=True, type=Path)
@@ -108,9 +123,12 @@ def main():
     parser.add_argument("--cases", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--samples", type=int, default=1)
+    parser.add_argument("--case", action="append", choices=CASES,
+                        help="Run only the selected case(s); defaults to small and big.")
     args = parser.parse_args()
     if args.samples < 1:
         parser.error("--samples must be positive")
+    cases = list(dict.fromkeys(args.case or CASES[:2]))
     args.output.mkdir(parents=True, exist_ok=True)
     root = Path(__file__).resolve().parents[2]
     source_paths = [*root.joinpath("src").rglob("*.rs"),
@@ -120,7 +138,7 @@ def main():
     fingerprints = {"source_sha256": fingerprint(source_paths),
                     "executable_sha256": fingerprint([args.rust.resolve()])}
     results = []
-    for case in ["EU-small-30rp", "EU-big-x4"]:
+    for case in cases:
         for implementation in ["rust", "rust-parallel", "julia"]:
             for sample in range(1, args.samples + 1):
                 if implementation == "rust":
@@ -138,16 +156,8 @@ def main():
     if (fingerprint(source_paths) != fingerprints["source_sha256"] or
             fingerprint([args.rust.resolve()]) != fingerprints["executable_sha256"]):
         raise RuntimeError("Source or Rust executable changed during the benchmark; discard this cohort")
-    for case in ["EU-small-30rp", "EU-big-x4"]:
-        selected = [result for result in results if result["case"] == case]
-        counts = {(r["variables"], r["integer_variables"], r["constraints"], r["nonzeros"])
-                  for r in selected}
-        if len(counts) != 1:
-            raise RuntimeError(f"Model counts differ for {case}: {counts}")
-        variables = selected[0]["variables"]
-        if (case == "EU-small-30rp" and variables >= 1_000_000 or
-                case == "EU-big-x4" and variables <= 5_000_000):
-            raise RuntimeError(f"Required size threshold not met: {case}")
+    for case in cases:
+        validate_case(results, case)
     write_timings(results, args.output)
 
 
