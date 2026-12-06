@@ -1,17 +1,32 @@
-//! Copies the run-time DLLs that Windows GNU builds need next to the
-//! executable: `WebView2Loader.dll` (loaded instead of linked statically) and,
-//! for llvm-mingw toolchains, `libc++.dll` and `libunwind.dll` used by the
-//! bundled C++ libraries (DuckDB, HiGHS). With these files beside it the
-//! program runs on machines without a Rust or C++ toolchain.
+//! Windows build steps for the desktop app:
+//! - embeds the Tulipa_RS icon (exe icon in Explorer, window and taskbar icon);
+//! - with llvm-mingw, links libc++/libunwind statically and delay-loads
+//!   `WebView2Loader.dll`, so `Tulipa.exe` starts without any DLL beside it and
+//!   loads the loader from its `bin\` folder (see `load_webview2_loader`);
+//! - copies `WebView2Loader.dll` next to development builds.
 
 use std::path::{Path, PathBuf};
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-env-changed=CXX");
+    println!("cargo:rerun-if-changed=assets/tulipa-rs.rc");
+    println!("cargo:rerun-if-changed=assets/tulipa-rs.ico");
     let target = std::env::var("TARGET").unwrap_or_default();
-    if !target.contains("windows") || target.contains("msvc") {
+    if !target.contains("windows") {
         return;
+    }
+    embed_resource::compile("assets/tulipa-rs.rc", embed_resource::NONE)
+        .manifest_optional()
+        .unwrap();
+    if target.contains("msvc") {
+        // MSVC links WebView2LoaderStatic.lib and the C++ runtime is the system one.
+        return;
+    }
+    if target.contains("gnullvm") {
+        link_cxx_runtime_statically();
+        println!("cargo:rustc-link-arg-bins=-static");
+        println!("cargo:rustc-link-arg-bins=-Wl,-Xlink=-delayload:WebView2Loader.dll");
     }
     let arch = if target.starts_with("x86_64") {
         "x64"
@@ -31,24 +46,38 @@ fn main() {
     else {
         return;
     };
-    let copy = |dll: &Path| {
-        let name = dll.file_name().unwrap();
-        for dir in [profile_dir.clone(), profile_dir.join("deps")] {
-            let _ = std::fs::copy(dll, dir.join(name));
-        }
-    };
     match find_loader(arch) {
-        Some(dll) => copy(&dll),
-        None => println!("cargo:warning=WebView2Loader.dll not found; copy it next to tulipa-ui.exe"),
-    }
-    if target.contains("gnullvm") {
-        for name in ["libc++.dll", "libunwind.dll"] {
-            match find_toolchain_dll(name) {
-                Some(dll) => copy(&dll),
-                None => println!("cargo:warning={name} not found; copy it next to tulipa-ui.exe"),
+        Some(dll) => {
+            for dir in [profile_dir.clone(), profile_dir.join("deps")] {
+                let _ = std::fs::copy(&dll, dir.join("WebView2Loader.dll"));
             }
         }
+        None => println!("cargo:warning=WebView2Loader.dll not found; copy it next to tulipa-ui.exe"),
     }
+}
+
+/// DuckDB (`-lc++`) and HiGHS (`-lstdc++`) request the C++ runtime after rustc
+/// has switched the linker to `-Bdynamic`, which picks `libc++.dll.a`. A search
+/// directory that shadows those import-library names with the static
+/// `libc++.a` makes both resolve statically (lld reads archives by content).
+fn link_cxx_runtime_statically() {
+    let cxx = std::env::var("CXX").unwrap_or_else(|_| "clang++".into());
+    let Some(archive) = std::process::Command::new(&cxx)
+        .arg("-print-file-name=libc++.a")
+        .output()
+        .ok()
+        .map(|out| PathBuf::from(String::from_utf8_lossy(&out.stdout).trim()))
+        .filter(|path| path.is_absolute() && path.is_file())
+    else {
+        println!("cargo:warning=static libc++.a not found; Tulipa.exe will need libc++.dll");
+        return;
+    };
+    let dir = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("static-cxx");
+    std::fs::create_dir_all(&dir).unwrap();
+    for name in ["libc++.dll.a", "libstdc++.dll.a"] {
+        std::fs::copy(&archive, dir.join(name)).unwrap();
+    }
+    println!("cargo:rustc-link-search=native={}", dir.display());
 }
 
 fn find_loader(arch: &str) -> Option<PathBuf> {
@@ -66,19 +95,4 @@ fn find_loader(arch: &str) -> Option<PathBuf> {
         .collect();
     found.sort();
     found.pop()
-}
-
-/// Look next to the C++ compiler first, then on `PATH`.
-fn find_toolchain_dll(name: &str) -> Option<PathBuf> {
-    let compiler_dir = std::env::var_os("CXX")
-        .map(PathBuf::from)
-        .and_then(|cxx| cxx.parent().map(Path::to_path_buf));
-    let path_dirs = std::env::var_os("PATH")
-        .map(|path| std::env::split_paths(&path).collect::<Vec<_>>())
-        .unwrap_or_default();
-    compiler_dir
-        .into_iter()
-        .chain(path_dirs)
-        .map(|dir| dir.join(name))
-        .find(|candidate| candidate.is_file())
 }

@@ -38,7 +38,7 @@ fn main() {
             std::process::exit(pipeline::worker_main(&PathBuf::from(config)));
         }
     }
-    if let Err(error) = open_window() {
+    if let Err(error) = load_webview2_loader().and_then(|()| open_window()) {
         rfd::MessageDialog::new()
             .set_title("Tulipa")
             .set_description(format!("Tulipa could not start: {error}"))
@@ -46,6 +46,33 @@ fn main() {
             .show();
         std::process::exit(1);
     }
+}
+
+/// `WebView2Loader.dll` is delay-loaded (see build.rs), so load it from the
+/// `bin` folder beside the exe before the first WebView2 call; the delay-load
+/// helper then reuses this module. Development builds keep it beside the exe.
+#[cfg(all(windows, not(target_env = "msvc")))]
+fn load_webview2_loader() -> Result<(), Box<dyn std::error::Error>> {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn LoadLibraryW(name: *const u16) -> *mut std::ffi::c_void;
+    }
+    let exe_dir = std::env::current_exe()?.parent().map(PathBuf::from).unwrap_or_default();
+    let candidates = [exe_dir.join("bin").join("WebView2Loader.dll"), exe_dir.join("WebView2Loader.dll")];
+    for path in &candidates {
+        let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+        // SAFETY: `wide` is a NUL-terminated UTF-16 path that outlives the call.
+        if path.is_file() && !unsafe { LoadLibraryW(wide.as_ptr()) }.is_null() {
+            return Ok(());
+        }
+    }
+    Err(format!("{} is missing. Keep the bin folder next to Tulipa.exe.", candidates[0].display()).into())
+}
+
+#[cfg(not(all(windows, not(target_env = "msvc"))))]
+fn load_webview2_loader() -> Result<(), Box<dyn std::error::Error>> {
+    Ok(())
 }
 
 fn respond(reply: Reply) -> Response<Vec<u8>> {
@@ -69,7 +96,14 @@ fn respond(reply: Reply) -> Response<Vec<u8>> {
 fn open_window() -> Result<(), Box<dyn std::error::Error>> {
     let state = AppState::load();
     let event_loop = EventLoop::new();
-    let window = WindowBuilder::new()
+    let mut builder = WindowBuilder::new();
+    #[cfg(windows)]
+    {
+        use tao::platform::windows::IconExtWindows;
+        // Resource 1 is the icon embedded by build.rs.
+        builder = builder.with_window_icon(tao::window::Icon::from_resource(1, None).ok());
+    }
+    let window = builder
         .with_title("Tulipa Energy Model")
         .with_inner_size(LogicalSize::new(1440.0, 920.0))
         .with_min_inner_size(LogicalSize::new(960.0, 640.0))

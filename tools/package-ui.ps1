@@ -1,7 +1,8 @@
-﻿# Builds the desktop app (stripped `app` profile) and puts it in the repository
-# root as Tulipa.exe with the DLLs it needs, so users can pull the repository and
-# double-click Tulipa.exe. They do not need Rust, Julia or a command prompt.
-# Commit the updated files afterwards. -Zip also writes target\dist\Tulipa.zip.
+# Builds the desktop app (stripped `app` profile) and puts it in the repository
+# root as Tulipa.exe, with WebView2Loader.dll in bin\, so users can pull the
+# repository and double-click Tulipa.exe. They do not need Rust, Julia or a
+# command prompt. Commit the updated files afterwards. -Zip also writes
+# target\dist\Tulipa.zip.
 param([switch]$NoBuild, [switch]$Zip)
 
 $ErrorActionPreference = 'Stop'
@@ -18,23 +19,21 @@ if (-not $NoBuild) {
 
 $exe = Join-Path $built 'tulipa-ui.exe'
 if (-not (Test-Path $exe)) { throw "$exe not found; build first." }
-$app = @(Join-Path $root 'Tulipa.exe')
-Copy-Item $exe $app[0] -Force
-# libc++/libunwind exist only for the llvm-mingw toolchain.
-foreach ($dll in 'WebView2Loader.dll', 'libc++.dll', 'libunwind.dll') {
-    $source = Join-Path $built $dll
-    if (Test-Path $source) {
-        Copy-Item $source $root -Force
-        $app += Join-Path $root $dll
-    }
+$bin = Join-Path $root 'bin'
+New-Item -ItemType Directory -Force -Path $bin | Out-Null
+Copy-Item $exe (Join-Path $root 'Tulipa.exe') -Force
+Copy-Item (Join-Path $built 'WebView2Loader.dll') $bin -Force
+# Older packages kept these DLLs in the root; the C++ runtime is now linked statically.
+foreach ($old in 'WebView2Loader.dll', 'libc++.dll', 'libunwind.dll') {
+    Remove-Item (Join-Path $root $old) -Force -ErrorAction SilentlyContinue
 }
-Write-Host "Updated in $root`: $((($app | ForEach-Object { Split-Path -Leaf $_ }) -join ', '))"
+Write-Host "Updated $root\Tulipa.exe and $bin\WebView2Loader.dll"
 
 if ($Zip) {
     $dist = Join-Path $root 'target\dist'
     New-Item -ItemType Directory -Force -Path $dist | Out-Null
     $zipPath = Join-Path $dist 'Tulipa.zip'
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
-    Compress-Archive -Path $app -DestinationPath $zipPath
+    Compress-Archive -Path (Join-Path $root 'Tulipa.exe'), $bin -DestinationPath $zipPath
     Write-Host "Zip: $zipPath"
 }

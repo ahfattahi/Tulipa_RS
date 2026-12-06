@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🌷 Tulipa Energy Model — Rust
+<img src="docs/assets/tulipa-rs-logo.png" alt="Tulipa_RS logo" width="140">
+
+# Tulipa Energy Model — Rust
 
 **Build and solve energy-system models from CSV files. One double-click, no Julia, no command prompt.**
 
@@ -22,7 +24,7 @@
 2. **Double-click `Tulipa.exe`** in the root folder.
 3. **Pick** an input folder, a solver and an output folder → **Run model**.
 
-> Keep `Tulipa.exe` next to its three DLLs. Requires Microsoft Edge WebView2 (preinstalled on Windows 10/11).
+> Keep `Tulipa.exe` next to the `bin` folder. Requires Microsoft Edge WebView2 (preinstalled on Windows 10/11).
 
 ## ✨ What you get
 
@@ -34,6 +36,25 @@
 | 🗂️ **Simple I/O** | CSV inputs in → `results.duckdb` and CSV exports out |
 | 🧩 **Full model** | Investment, storage, unit commitment, power flow, rolling horizon, clustering |
 | ✅ **Verified** | Matches Julia reference results on all 14 upstream datasets |
+
+## 📁 What is where
+
+```text
+Tulipa_RS/
+├── Tulipa.exe                 ▶ double-click to start the desktop app
+├── bin/                       runtime file the app needs (WebView2Loader.dll)
+├── src/                       energy model (port of TulipaEnergyModel.jl)
+├── crates/
+│   ├── tulipa-clustering/     representative periods (port of TulipaClustering.jl)
+│   └── tulipa-ui/             desktop app: Rust backend, web UI, logo and icon
+├── tests/                     tests against the Julia reference results
+├── docs/                      developer guide, logo and README images
+├── Comparison/                Rust vs Julia benchmarks, results and slides
+├── tools/                     packaging and upstream-sync scripts
+├── upstream-packages.csv      Julia packages and versions this port follows
+├── upstream-file-map.csv      file-by-file map to the Julia sources
+└── Cargo.toml, build.rs       Rust build files (developers only)
+```
 
 ## 📚 More
 

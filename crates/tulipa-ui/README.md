@@ -58,23 +58,25 @@ cargo build --release -p tulipa-ui
 ```
 
 The build needs the same toolchain as the model with the `highs-solver`
-feature (CMake, a C/C++ compiler and libclang). On Windows GNU targets the
-build script copies the run-time DLLs next to `target\release\tulipa-ui.exe`:
-`WebView2Loader.dll` and, for llvm-mingw, `libc++.dll` and `libunwind.dll`.
+feature (CMake, a C/C++ compiler and libclang). On Windows the build script
+embeds the Tulipa_RS icon (`assets/tulipa-rs.ico`). With llvm-mingw it also
+links libc++ statically and delay-loads `WebView2Loader.dll`, and it copies that
+DLL next to `target\release\tulipa-ui.exe` for development runs.
 
 ## Sharing with users
 
 Users do not need Rust: the built app is committed in the repository root as
 `Tulipa.exe`, so they pull the repository and double-click it.
 `tools\package-ui.ps1` refreshes it (stripped `app` profile; `-Zip` also writes
-`target\dist\Tulipa.zip`). The app is these four files, which must stay together:
+`target\dist\Tulipa.zip`). The app is these two items, which must stay together:
 
 ```
 Tulipa.exe
-WebView2Loader.dll
-libc++.dll        (llvm-mingw builds only)
-libunwind.dll     (llvm-mingw builds only)
+bin\WebView2Loader.dll
 ```
+
+At start-up the app loads `WebView2Loader.dll` from `bin\` (or from beside the
+exe) and shows a message if it is missing.
 
 The Microsoft Edge WebView2 runtime is part of Windows 10 and 11. Commercial
 solvers are not bundled; users install their own and the app detects them.

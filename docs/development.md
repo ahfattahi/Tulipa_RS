@@ -129,7 +129,7 @@ cargo run --release -p tulipa-ui
 ```
 
 After changing the model, clustering or UI code, refresh the committed app and
-commit the four root files (`Tulipa.exe` and its three DLLs):
+commit `Tulipa.exe` and `bin\WebView2Loader.dll`:
 
 ```powershell
 .\tools\package-ui.ps1          # builds the stripped `app` profile and copies it to the root
