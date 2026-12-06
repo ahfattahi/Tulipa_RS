@@ -96,7 +96,7 @@ fn search() -> LibrarySearch {
             Some((version.parse().unwrap_or(0), PathBuf::from(value)))
         })
         .collect();
-    studios.sort_by(|a, b| b.0.cmp(&a.0));
+    studios.sort_by_key(|entry| std::cmp::Reverse(entry.0));
     roots.extend(studios.into_iter().map(|(_, path)| path));
     let parent = if cfg!(windows) {
         "C:\\Program Files\\IBM\\ILOG"
@@ -123,8 +123,7 @@ fn search() -> LibrarySearch {
         directories,
         file_version: |name| {
             let prefix = format!("{}cplex", native::shared_library_prefix());
-            let digits =
-                native::numbered_file(name, &prefix, native::shared_library_extension())?;
+            let digits = native::numbered_file(name, &prefix, native::shared_library_extension())?;
             version_key(digits)
         },
     }
@@ -215,8 +214,13 @@ impl<'a> Environment<'a> {
             return Ok(());
         }
         let mut buffer = [0 as c_char; 1024];
-        let message =
-            unsafe { read_c_string((self.api.geterrorstring)(self.env, code, buffer.as_mut_ptr())) };
+        let message = unsafe {
+            read_c_string((self.api.geterrorstring)(
+                self.env,
+                code,
+                buffer.as_mut_ptr(),
+            ))
+        };
         Err(failure(if message.is_empty() {
             format!("CPLEX error {code}")
         } else {

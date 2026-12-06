@@ -77,13 +77,21 @@ fn search() -> LibrarySearch {
         directories.push(PathBuf::from(home).join(subdirectory));
     }
     let defaults: &[&str] = if cfg!(windows) {
-        &["C:\\xpressmp", "C:\\FICO\\xpressmp", "C:\\Program Files\\FICO Xpress\\xpressmp"]
+        &[
+            "C:\\xpressmp",
+            "C:\\FICO\\xpressmp",
+            "C:\\Program Files\\FICO Xpress\\xpressmp",
+        ]
     } else if cfg!(target_os = "macos") {
         &["/Applications/FICO Xpress/xpressmp", "/opt/xpressmp"]
     } else {
         &["/opt/xpressmp", "/opt/fico/xpressmp"]
     };
-    directories.extend(defaults.iter().map(|root| Path::new(root).join(subdirectory)));
+    directories.extend(
+        defaults
+            .iter()
+            .map(|root| Path::new(root).join(subdirectory)),
+    );
     LibrarySearch {
         solver: "Xpress",
         override_variable: "TULIPA_XPRESS_LIBRARY",
@@ -188,7 +196,9 @@ impl<'a> Problem<'a> {
         let code = unsafe { (api.createprob)(&mut prob) };
         let problem = Self { api, prob };
         if code != 0 || prob.is_null() {
-            return Err(failure(format!("Xpress could not create a problem (error {code})")));
+            return Err(failure(format!(
+                "Xpress could not create a problem (error {code})"
+            )));
         }
         Ok(problem)
     }

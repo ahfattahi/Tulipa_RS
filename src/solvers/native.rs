@@ -115,7 +115,7 @@ pub(crate) fn versioned_directories(parent: &Path, prefix: &str, suffix: &str) -
             Some((digits.parse().unwrap_or(0), entry.path().join(suffix)))
         })
         .collect();
-    found.sort_by(|a, b| b.0.cmp(&a.0));
+    found.sort_by_key(|entry| std::cmp::Reverse(entry.0));
     found.into_iter().map(|(_, path)| path).collect()
 }
 
@@ -208,7 +208,9 @@ pub(crate) fn bound(value: f64, infinity: f64, solver: &str) -> Result<f64, Box<
     } else if value == f64::NEG_INFINITY {
         Ok(-infinity)
     } else if value.abs() >= infinity {
-        Err(failure(format!("finite bound {value} exceeds {solver} infinity")))
+        Err(failure(format!(
+            "finite bound {value} exceeds {solver} infinity"
+        )))
     } else {
         Ok(value)
     }
@@ -255,7 +257,9 @@ pub(crate) fn integer_parameter(name: &str, value: &Value) -> Result<i64, Box<dy
     match value {
         Value::Boolean(value) => Ok(i64::from(*value)),
         Value::Integer(value) => Ok(*value),
-        _ => Err(failure(format!("solver option {name} needs an integer value"))),
+        _ => Err(failure(format!(
+            "solver option {name} needs an integer value"
+        ))),
     }
 }
 
@@ -263,13 +267,17 @@ pub(crate) fn float_parameter(name: &str, value: &Value) -> Result<f64, Box<dyn 
     match value {
         Value::Float(value) => Ok(*value),
         Value::Integer(value) => Ok(*value as f64),
-        _ => Err(failure(format!("solver option {name} needs a numeric value"))),
+        _ => Err(failure(format!(
+            "solver option {name} needs a numeric value"
+        ))),
     }
 }
 
 pub(crate) fn string_parameter(name: &str, value: &Value) -> Result<CString, Box<dyn Error>> {
     match value {
         Value::String(value) => c_string(value),
-        _ => Err(failure(format!("solver option {name} needs a string value"))),
+        _ => Err(failure(format!(
+            "solver option {name} needs a string value"
+        ))),
     }
 }

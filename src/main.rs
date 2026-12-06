@@ -39,7 +39,9 @@ fn make_solver(name: &str, parameters: Option<&str>) -> Result<Box<dyn Solver>, 
             tulipa_energy_model::solve_model::highs::HighsSolver { parameters },
         )),
         #[cfg(not(feature = "highs-solver"))]
-        "highs" => Err(invalid("this build has no HiGHS; rebuild with --features highs-solver").into()),
+        "highs" => {
+            Err(invalid("this build has no HiGHS; rebuild with --features highs-solver").into())
+        }
         "gurobi" => Ok(Box::new(gurobi::GurobiSolver { parameters })),
         "cplex" => Ok(Box::new(cplex::CplexSolver { parameters })),
         "xpress" => Ok(Box::new(xpress::XpressSolver { parameters })),

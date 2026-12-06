@@ -16,8 +16,24 @@ fn aqua_jl() {
     let package = manifest["package"].as_table().unwrap();
     assert_eq!(package["name"].as_str(), Some("tulipa-energy-model"));
     assert_eq!(package["license"].as_str(), Some("Apache-2.0"));
+    let workspace_deps = manifest
+        .get("workspace")
+        .and_then(|workspace| workspace.get("dependencies"))
+        .and_then(toml::Value::as_table);
     for section in ["dependencies", "dev-dependencies"] {
         for (name, spec) in manifest[section].as_table().unwrap() {
+            // `name = { workspace = true }` inherits the version from `[workspace.dependencies]`.
+            let inherited = spec
+                .get("workspace")
+                .and_then(toml::Value::as_bool)
+                .unwrap_or(false);
+            let spec = if inherited {
+                workspace_deps
+                    .and_then(|deps| deps.get(name))
+                    .unwrap_or_else(|| panic!("{section}.{name} is not a workspace dependency"))
+            } else {
+                spec
+            };
             let version = match spec {
                 toml::Value::String(version) => Some(version.as_str()),
                 toml::Value::Table(table) => table.get("version").and_then(toml::Value::as_str),

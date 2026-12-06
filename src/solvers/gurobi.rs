@@ -126,8 +126,7 @@ fn search() -> LibrarySearch {
         directories,
         file_version: |name| {
             let prefix = format!("{}gurobi", native::shared_library_prefix());
-            let digits =
-                native::numbered_file(name, &prefix, native::shared_library_extension())?;
+            let digits = native::numbered_file(name, &prefix, native::shared_library_extension())?;
             Some(vec![digits.parse().ok()?])
         },
     }
@@ -201,7 +200,8 @@ impl LoadedModel<'_> {
         if code == 0 {
             return Ok(());
         }
-        let message = unsafe { read_c_string((self.api.geterrormsg)((self.api.getenv)(self.model))) };
+        let message =
+            unsafe { read_c_string((self.api.geterrormsg)((self.api.getenv)(self.model))) };
         Err(failure(format!("Gurobi error {code}: {message}")))
     }
 
@@ -225,7 +225,13 @@ impl LoadedModel<'_> {
             let name = native::c_string(name)?;
             let length = native::int(length, "values")?;
             self.check(unsafe {
-                (self.api.getdblattrarray)(self.model, name.as_ptr(), 0, length, values.as_mut_ptr())
+                (self.api.getdblattrarray)(
+                    self.model,
+                    name.as_ptr(),
+                    0,
+                    length,
+                    values.as_mut_ptr(),
+                )
             })?;
         }
         Ok(values)
@@ -310,12 +316,15 @@ impl GurobiSolver {
     }
 }
 
-/// Loads the model, splitting ranged rows into two inequalities. Returns the
 /// Gurobi rows that belong to each original row.
+type RowMapping = Vec<Vec<usize>>;
+
+/// Loads the model, splitting ranged rows into two inequalities. Returns the
+/// Gurobi rows that belong to each original row (`RowMapping`).
 fn load<'a>(
     env: &Environment<'a>,
     sparse: &SparseModel,
-) -> Result<(LoadedModel<'a>, Vec<Vec<usize>>), Box<dyn Error>> {
+) -> Result<(LoadedModel<'a>, RowMapping), Box<dyn Error>> {
     validate_model(sparse)?;
     let bound = |value| native::bound(value, INFINITY, "Gurobi");
     let mut senses = Vec::new();
@@ -408,7 +417,9 @@ fn load<'a>(
     };
     if model.model.is_null() {
         env.check(code)?;
-        return Err(failure(format!("Gurobi error {code}: model was not created")));
+        return Err(failure(format!(
+            "Gurobi error {code}: model was not created"
+        )));
     }
     model.check(code)?;
     Ok((model, row_mapping))
@@ -463,10 +474,7 @@ fn extract(
         let primal_rows = row_activity(sparse, &primal_columns);
         let (dual_columns, dual_rows) = if status == OPTIMAL && !has_integers(sparse) {
             let columns = model.double_array("RC", sparse.variables.len())?;
-            let gurobi_rows = model.double_array(
-                "Pi",
-                row_mapping.iter().map(Vec::len).sum(),
-            )?;
+            let gurobi_rows = model.double_array("Pi", row_mapping.iter().map(Vec::len).sum())?;
             let rows = row_mapping
                 .iter()
                 .map(|mapping| mapping.iter().map(|&id| gurobi_rows[id]).sum())

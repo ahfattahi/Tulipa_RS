@@ -87,7 +87,9 @@ fn fixed_integer_resolve_reports_nonzero_row_dual(solver: &dyn Solver) {
 
 fn infeasible_model() -> SparseModel {
     let mut builder = ModelBuilder::new(ObjectiveSense::Minimize, 0.0).unwrap();
-    let x = builder.add_variable(variable("x", 1.0, 1.0, false)).unwrap();
+    let x = builder
+        .add_variable(variable("x", 1.0, 1.0, false))
+        .unwrap();
     builder
         .add_constraint(row("infeasible", 2.0, f64::INFINITY), &[(x, 1.0)])
         .unwrap();
@@ -160,7 +162,9 @@ fn gurobi_rejects_unknown_option() {
     use tulipa_energy_model::solve_model::gurobi::GurobiSolver;
     let mut parameters = toml::Table::new();
     parameters.insert("NotARealOption".into(), toml::Value::Integer(1));
-    assert!(GurobiSolver { parameters }.solve(&infeasible_model()).is_err());
+    assert!(GurobiSolver { parameters }
+        .solve(&infeasible_model())
+        .is_err());
 }
 
 #[cfg(feature = "cplex-solver")]
@@ -169,11 +173,15 @@ fn cplex_rejects_unknown_option_and_accepts_known_one() {
     use tulipa_energy_model::solve_model::cplex::CplexSolver;
     let mut parameters = toml::Table::new();
     parameters.insert("CPXPARAM_Threads".into(), toml::Value::Integer(1));
-    assert!(CplexSolver { parameters: parameters.clone() }
-        .solve(&infeasible_model())
-        .is_ok());
+    assert!(CplexSolver {
+        parameters: parameters.clone()
+    }
+    .solve(&infeasible_model())
+    .is_ok());
     parameters.insert("NotARealOption".into(), toml::Value::Integer(1));
-    assert!(CplexSolver { parameters }.solve(&infeasible_model()).is_err());
+    assert!(CplexSolver { parameters }
+        .solve(&infeasible_model())
+        .is_err());
 }
 
 #[cfg(feature = "xpress-solver")]
@@ -182,9 +190,13 @@ fn xpress_rejects_unknown_option_and_accepts_known_one() {
     use tulipa_energy_model::solve_model::xpress::XpressSolver;
     let mut parameters = toml::Table::new();
     parameters.insert("THREADS".into(), toml::Value::Integer(1));
-    assert!(XpressSolver { parameters: parameters.clone() }
-        .solve(&infeasible_model())
-        .is_ok());
+    assert!(XpressSolver {
+        parameters: parameters.clone()
+    }
+    .solve(&infeasible_model())
+    .is_ok());
     parameters.insert("NotARealOption".into(), toml::Value::Integer(1));
-    assert!(XpressSolver { parameters }.solve(&infeasible_model()).is_err());
+    assert!(XpressSolver { parameters }
+        .solve(&infeasible_model())
+        .is_err());
 }
