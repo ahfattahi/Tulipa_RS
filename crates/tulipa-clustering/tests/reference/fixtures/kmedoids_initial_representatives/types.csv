@@ -1,0 +1,17 @@
+table,column,type
+profiles_rep_periods,rep_period,BIGINT
+profiles_rep_periods,timestep,BIGINT
+profiles_rep_periods,year,BIGINT
+profiles_rep_periods,profile_name,VARCHAR
+profiles_rep_periods,value,DOUBLE
+rep_periods_mapping,year,BIGINT
+rep_periods_mapping,period,BIGINT
+rep_periods_mapping,rep_period,BIGINT
+rep_periods_mapping,weight,DOUBLE
+rep_periods_data,year,BIGINT
+rep_periods_data,rep_period,BIGINT
+rep_periods_data,num_timesteps,BIGINT
+rep_periods_data,resolution,DOUBLE
+timeframe_data,year,BIGINT
+timeframe_data,period,BIGINT
+timeframe_data,num_timesteps,BIGINT

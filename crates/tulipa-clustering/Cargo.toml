@@ -7,3 +7,4 @@ description = "Rust port of TulipaClustering.jl: representative-period selection
 
 [dependencies]
 duckdb = { workspace = true }
+toml = "0.8"
