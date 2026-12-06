@@ -16,12 +16,16 @@ description = "Solver-neutral Rust reimplementation of TulipaEnergyModel.jl"
 
 [features]
 highs-solver = ["dep:highs"]
-gurobi-solver = ["dep:gurobi-rs"]
+# Gurobi, CPLEX and Xpress are always available: their libraries are loaded at
+# run time. These features only enable the tests that need them installed.
+gurobi-solver = []
+cplex-solver = []
+xpress-solver = []
 
 [dependencies]
 duckdb = { workspace = true }
 highs = { version = "=2.4.0", optional = true }
-gurobi-rs = { version = "=1.2.0", features = ["gurobi13"], optional = true }
+libloading = "0.8"
 serde_json = { workspace = true }
 toml = "0.8"
 rayon = "1"

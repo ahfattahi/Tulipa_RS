@@ -113,9 +113,17 @@ pub fn fixed_integer_duals(
     Ok((columns, rows))
 }
 
-#[cfg(feature = "gurobi-solver")]
+#[path = "solvers/native.rs"]
+pub mod native;
+
 #[path = "solvers/gurobi.rs"]
 pub mod gurobi;
+
+#[path = "solvers/cplex.rs"]
+pub mod cplex;
+
+#[path = "solvers/xpress.rs"]
+pub mod xpress;
 
 /// Save primal values to the variable tables produced on the same connection by
 /// `compile_model_with_metadata`. The input and index tables must not be changed
