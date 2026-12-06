@@ -1,4 +1,8 @@
+//! Port of the upstream `test/utils.jl` plus shared test helpers.
+
 #![allow(dead_code)]
+
+use std::path::{Path, PathBuf};
 
 use duckdb::Connection;
 use tulipa_clustering::{Cell, DataTable, ProfilesTableLayout};
@@ -146,4 +150,9 @@ pub fn new_connection_multi_scenario_year(
         ))
         .unwrap();
     connection
+}
+
+/// The crate's `tests` folder (upstream `test/`), holding `inputs/`.
+pub fn inputs_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests")
 }

@@ -1,4 +1,4 @@
-//! Column-name layout of the profiles table (`ProfilesTableLayout` in Julia).
+//! Port of `src/profiles-table-layout.jl` of TulipaClustering.jl 0.5.3 (`ProfilesTableLayout`).
 
 use std::path::Path;
 

@@ -5,6 +5,13 @@ input data, the solver, solve settings and the output folder in a window, so
 they never need a command prompt. The interface is adapted from the Tulipa-Opt
 `TulipaUI.jl` web UI; the backend is Rust instead of a Julia HTTP server.
 
+[upstream-file-map.csv](upstream-file-map.csv) maps every TulipaUI.jl file
+(NEST repository, commit `d3f98ff`) to its Rust counterpart: `ui/*` keeps the
+same paths, `src/TulipaUI.jl` is `src/main.rs`, `src/results.jl` is
+`src/results.rs` with `src/results/`, and `src/server.jl` is split over the
+other modules in `src/`. Check for upstream UI changes with
+`python tools\check_upstream.py <NEST checkout> --package TulipaUI.jl`.
+
 ## What it does
 
 - **Input data**: built-in example datasets, or any folder of Tulipa CSV files
@@ -57,8 +64,9 @@ build script copies the run-time DLLs next to `target\release\tulipa-ui.exe`:
 
 ## Sharing with users
 
-Users do not need Rust. Copy these files into one folder and share it (for
-example as a zip):
+Users do not need Rust. `tools\package-ui.ps1` builds the release exe and puts
+these files in `target\dist\TulipaUI` and `target\dist\TulipaUI.zip`; share
+the zip:
 
 ```
 tulipa-ui.exe

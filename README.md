@@ -65,6 +65,35 @@ The repository is a Cargo workspace. Each part can be built and tested on its ow
 | [`crates/tulipa-clustering`](crates/tulipa-clustering/README.md) | `tulipa-clustering` | Port of TulipaClustering.jl: representative periods (k-medoids, k-means, hulls) and weight fitting. |
 | [`crates/tulipa-ui`](crates/tulipa-ui/README.md) | `tulipa-ui` | Native Windows desktop app for choosing inputs, a solver, solve settings and the output folder, then running and reviewing models. |
 
+## Upstream packages
+
+Every ported Julia package has a file map that lists each upstream file, the
+pinned commit and Git blob, the Rust file(s) that port it and a status. Rust
+files keep the Julia file names (for example `src/create-model.jl` →
+`src/create-model.rs`, `test/test-cluster.jl` →
+`crates/tulipa-clustering/tests/upstream/test-cluster.rs`), so an upstream
+change maps directly to the Rust file to update. The packages are registered in
+[upstream-packages.csv](upstream-packages.csv):
+
+| Package | Pinned version | Map |
+| --- | --- | --- |
+| TulipaEnergyModel.jl | `c5c1b11` | [upstream-file-map.csv](upstream-file-map.csv) |
+| TulipaClustering.jl | v0.5.3 | [crates/tulipa-clustering/upstream-file-map.csv](crates/tulipa-clustering/upstream-file-map.csv) |
+| Clustering.jl (k-means, k-medoids, seeding) | v0.15.8 | [crates/tulipa-clustering/upstream-clustering-jl-map.csv](crates/tulipa-clustering/upstream-clustering-jl-map.csv) |
+| Distances.jl (metrics) | v0.10.12 | [crates/tulipa-clustering/upstream-distances-jl-map.csv](crates/tulipa-clustering/upstream-distances-jl-map.csv) |
+| TulipaUI.jl (in the NEST repository) | `d3f98ff` | [crates/tulipa-ui/upstream-file-map.csv](crates/tulipa-ui/upstream-file-map.csv) |
+
+To see what changed upstream, clone or pull the package and run:
+
+```powershell
+python tools\check_upstream.py <checkout> --package TulipaClustering.jl [--revision <tag or commit>]
+```
+
+It lists added, deleted and changed upstream files (default: the checkout's
+`HEAD`) and exits with 1 when there are changes. Port the changes into the
+mapped Rust files, then regenerate the map rows with the new commit and blobs.
+`--package` defaults to TulipaEnergyModel.jl.
+
 ## Desktop app
 
 ```powershell

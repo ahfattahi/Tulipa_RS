@@ -1,8 +1,6 @@
 //! Port of the upstream `test/test-convenience.jl` (TulipaClustering.jl 0.5.3).
 
-mod common;
-
-use common::*;
+use super::utils::*;
 use duckdb::Connection;
 use tulipa_clustering::{
     cluster, dummy_cluster, transform_wide_to_long, ClusterOptions, DataTable, Error,

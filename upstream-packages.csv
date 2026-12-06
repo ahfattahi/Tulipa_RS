@@ -1,0 +1,6 @@
+"package","repository","pinned_version","mapping","tracked_paths","filter"
+"TulipaEnergyModel.jl","https://github.com/TulipaEnergy/TulipaEnergyModel.jl","c5c1b11","upstream-file-map.csv","src;test","julia-sources"
+"TulipaClustering.jl","https://github.com/TulipaEnergy/TulipaClustering.jl","v0.5.3","crates/tulipa-clustering/upstream-file-map.csv","src;test","all"
+"Clustering.jl","https://github.com/JuliaStats/Clustering.jl","v0.15.8","crates/tulipa-clustering/upstream-clustering-jl-map.csv","src/kmeans.jl;src/kmedoids.jl;src/seeding.jl","all"
+"Distances.jl","https://github.com/JuliaStats/Distances.jl","v0.10.12","crates/tulipa-clustering/upstream-distances-jl-map.csv","src/metrics.jl","all"
+"TulipaUI.jl","https://github.com/IESA-Opt/NEST","d3f98ff","crates/tulipa-ui/upstream-file-map.csv","TulipaUI.jl","all"

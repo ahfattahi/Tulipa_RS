@@ -1,4 +1,4 @@
-//! Representative-period weight fitting (port of `weight_fitting.jl`).
+//! Port of `src/weight_fitting.jl` of TulipaClustering.jl 0.5.3 (representative-period weights).
 
 use std::fmt;
 use std::str::FromStr;

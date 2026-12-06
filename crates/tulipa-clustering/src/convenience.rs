@@ -1,17 +1,18 @@
-//! High-level entry points (port of `convenience.jl`).
+//! Port of `src/convenience.jl` of TulipaClustering.jl 0.5.3 (high-level entry points).
 
 use duckdb::Connection;
 
-use crate::cluster::{
-    find_representative_periods, split_into_periods, ClusteringMethod, ClusteringParams,
-    FindRepresentativePeriodsOptions,
-};
+use crate::cluster::split_into_periods;
+use crate::data_validation::{validate_data, ValidationOptions};
 use crate::distances::Distance;
 use crate::error::{Error, Result};
+use crate::find_representative_periods::{
+    find_representative_periods, ClusteringMethod, ClusteringParams,
+    FindRepresentativePeriodsOptions,
+};
 use crate::io::{read_table, write_grouped_with_types, GroupClusteringResult, GroupMetadata};
-use crate::layout::ProfilesTableLayout;
+use crate::profiles_table_layout::ProfilesTableLayout;
 use crate::table::{group_rows, Cell, DataTable};
-use crate::validation::{validate_data, ValidationOptions};
 use crate::weight_fitting::{fit_rep_period_weights_for_result, WeightFittingParams, WeightType};
 
 /// Options of [`cluster`] (Julia keyword arguments of `cluster!`).

@@ -1,10 +1,10 @@
-//! Data validation (port of `data-validation.jl`).
+//! Port of `src/data-validation.jl` of TulipaClustering.jl 0.5.3.
 
 use duckdb::Connection;
 
 use crate::cluster::symbol_list;
 use crate::error::{Error, Result};
-use crate::layout::ProfilesTableLayout;
+use crate::profiles_table_layout::ProfilesTableLayout;
 use crate::table::DataTable;
 
 /// Options of [`validate_data`] (Julia keyword arguments of `validate_data!`).

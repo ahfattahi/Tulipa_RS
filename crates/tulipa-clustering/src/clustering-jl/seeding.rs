@@ -1,4 +1,4 @@
-//! Seeding algorithms of Clustering.jl 0.15.8 (`:kmpp`, `:rand`, `:kmcen`, explicit indices).
+//! Port of `src/seeding.jl` of Clustering.jl 0.15.8 (`:kmpp`, `:rand`, `:kmcen`, explicit indices).
 
 use crate::distances::{jmin, Distance};
 use crate::error::{Error, Result};

@@ -6,6 +6,28 @@ It finds representative periods of energy time series stored in a DuckDB databas
 The crate is self-contained and uses no `unsafe` code. It needs only `duckdb` and `toml`. It ports
 the parts of Clustering.jl 0.15.8 and Distances.jl 0.10.12 that TulipaClustering uses.
 
+## File map
+
+Each Julia file has one Rust file with the same name, so an upstream change points straight at the
+Rust file to update. The maps pin the ported upstream commit and blob of every file:
+
+| Upstream | Rust | Map |
+|----------|------|-----|
+| TulipaClustering.jl `src/<name>.jl` (v0.5.3) | `src/<name>.rs` (`TulipaClustering.jl` → `lib.rs`) | `upstream-file-map.csv` |
+| TulipaClustering.jl `test/<name>.jl` | `tests/upstream/<name>.rs` (`runtests.jl` → `tests/upstream.rs`) | `upstream-file-map.csv` |
+| TulipaClustering.jl `test/inputs/` | `tests/inputs/` | `upstream-file-map.csv` |
+| Clustering.jl `src/{kmeans,kmedoids,seeding}.jl` (v0.15.8) | `src/clustering-jl/<name>.rs` | `upstream-clustering-jl-map.csv` |
+| Distances.jl `src/metrics.jl` (v0.10.12) | `src/distances-jl/metrics.rs` | `upstream-distances-jl-map.csv` |
+
+File names with hyphens are kept and loaded with `#[path = "..."]`, so the module names are
+`profiles_table_layout`, `data_validation` and `find_representative_periods`. The modules `table`,
+`matrix`, `linalg`, `rng` and `error` replace DataFrames.jl, LinearAlgebra and Random and have no
+upstream file. To list what changed upstream since the port, run from the repository root:
+
+```powershell
+python tools\check_upstream.py <TulipaClustering.jl checkout> --package TulipaClustering.jl
+```
+
 ## Public API
 
 | Julia | Rust |
@@ -22,7 +44,7 @@ the parts of Clustering.jl 0.15.8 and Distances.jl 0.10.12 that TulipaClustering
 | `fit_rep_period_weights!(clustering_result; kwargs...)` | `fit_rep_period_weights_for_result(&mut ClusteringResult, WeightType, tol, &WeightFittingParams) -> Result<()>` |
 | `write_clustering_result_to_tables(connection, result; database_schema)` | `write_clustering_result_to_tables(&Connection, &ClusteringResult, schema)` |
 | `write_clustering_result_to_tables(connection, results_per_group, …)` | `write_grouped_clustering_result_to_tables(&Connection, &[GroupClusteringResult], n_rp, schema, &layout)` |
-| `validate_data!(connection; kwargs...)` | `validate_data(&Connection, &ValidationOptions) -> Result<()>` (also `validate_layout`, `validation::validate_required_tables_and_columns`) |
+| `validate_data!(connection; kwargs...)` | `validate_data(&Connection, &ValidationOptions) -> Result<()>` (also `validate_layout`, `data_validation::validate_required_tables_and_columns`) |
 | `weight_matrix_to_df`, `greedy_convex_hull`, `project_onto_*`, `projected_subgradient_descent!` | functions with the same names |
 | `DataFrame` | `DataTable` / `Cell`, a small column-oriented table (`read_table` loads one from DuckDB) |
 
@@ -67,7 +89,7 @@ These tables include the group-by and cross-by columns.
   repicks empty clusters and updates the distance matrix incrementally.
 - **Seeding** (`seeding`): `:kmpp`, `:rand`, `:kmcen` and explicit indices, for both the
   data-based variant (k-means) and the cost-matrix variant (k-medoids).
-- **Greedy convex/conical hull** (`hull`). It uses a Moore–Penrose pseudo-inverse (`linalg::pinv`,
+- **Greedy convex/conical hull** (`cluster::greedy_convex_hull`). It uses a Moore–Penrose pseudo-inverse (`linalg::pinv`,
   one-sided Jacobi SVD) as the starting point.
 - **Weight fitting** (`weight_fitting`): projected (Ada)subgradient descent, with these projections:
   - simplex (Duchi et al.),
@@ -78,8 +100,9 @@ These tables include the group-by and cross-by columns.
 
 ## Tests
 
-- `tests/upstream_*.rs`: ports of the upstream test suite (`test-cluster.jl`, `test-convenience.jl`,
-  `test-data-validation.jl`, `test-profiles-table-layout.jl`, `test-io.jl`, `test-weight-fitting.jl`).
+- `tests/upstream.rs` (`runtests.jl`) with `tests/upstream/test-*.rs`: ports of the upstream test
+  files `test-cluster.jl`, `test-convenience.jl`, `test-data-validation.jl`,
+  `test-profiles-table-layout.jl`, `test-io.jl` and `test-weight-fitting.jl`, one Rust file each.
   The weight-fitting tests use the committed EU subset instead of the 18 MB EU profiles file.
 - `tests/julia_reference.rs` compares the four output tables of `cluster` with
   TulipaClustering.jl 0.5.3 outputs. Values must agree within 1e-8, and column names, order and DuckDB

@@ -1,5 +1,5 @@
-//! Reading the profiles table from DuckDB and writing clustering results
-//! (port of `io.jl`).
+//! Port of `src/io.jl` of TulipaClustering.jl 0.5.3: reading the profiles table from
+//! DuckDB and writing clustering results.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -7,10 +7,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use duckdb::types::Value;
 use duckdb::Connection;
 
-use crate::cluster::{AuxiliaryClusteringData, ClusteringResult};
 use crate::error::{Error, Result};
-use crate::layout::ProfilesTableLayout;
 use crate::matrix::WeightMatrix;
+use crate::profiles_table_layout::ProfilesTableLayout;
+use crate::structures::{AuxiliaryClusteringData, ClusteringResult};
 use crate::table::{Cell, DataTable};
 
 /// SQL types of the columns of a table read from DuckDB (column name -> type).

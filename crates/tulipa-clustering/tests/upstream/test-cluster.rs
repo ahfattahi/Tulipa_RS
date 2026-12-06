@@ -1,8 +1,6 @@
 //! Port of the upstream `test/test-cluster.jl` (TulipaClustering.jl 0.5.3).
 
-mod common;
-
-use common::*;
+use super::utils::*;
 use tulipa_clustering::{
     combine_periods, find_auxiliary_data, find_representative_periods, greedy_convex_hull,
     split_into_periods, validate_df_and_find_key_columns, validate_initial_representatives,

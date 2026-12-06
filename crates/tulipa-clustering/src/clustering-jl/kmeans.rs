@@ -1,4 +1,4 @@
-//! K-means (port of Clustering.jl 0.15.8 `kmeans`, unweighted).
+//! Port of `src/kmeans.jl` of Clustering.jl 0.15.8 (unweighted `kmeans`).
 
 use crate::distances::{jmin, Distance};
 use crate::error::{Error, Result};

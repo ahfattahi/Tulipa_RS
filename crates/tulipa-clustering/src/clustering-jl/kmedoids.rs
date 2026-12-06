@@ -1,4 +1,4 @@
-//! K-medoids (port of Clustering.jl 0.15.8 `kmedoids`).
+//! Port of `src/kmedoids.jl` of Clustering.jl 0.15.8.
 
 use crate::error::{Error, Result};
 use crate::matrix::Matrix;

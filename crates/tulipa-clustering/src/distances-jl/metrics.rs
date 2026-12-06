@@ -1,4 +1,4 @@
-//! Port of the parts of Distances.jl 0.10.12 used by TulipaClustering.
+//! Port of the parts of `src/metrics.jl` of Distances.jl 0.10.12 used by TulipaClustering.
 
 use std::fmt;
 use std::str::FromStr;
