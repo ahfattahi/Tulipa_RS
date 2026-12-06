@@ -5,3 +5,5 @@
 *.toml text eol=lf
 *.csv -text
 *.tsv -text
+*.exe binary
+*.dll binary

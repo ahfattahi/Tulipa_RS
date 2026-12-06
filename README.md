@@ -1,5 +1,29 @@
 # Tulipa Energy Model for Rust
 
+## Quick start (no installation)
+
+1. Clone or download this repository (`git clone https://github.com/ahfattahi/Tulipa_RS`).
+2. Double-click **`Tulipa.exe`** in the repository root.
+
+Tulipa opens as a normal Windows app: choose the input folder (the Tulipa CSV
+files), the solver, the solve settings and the output folder, then press
+**Run model**. Results are saved as `results.duckdb` (optionally also CSV) in the
+output folder and can be explored in the app. Example datasets are included.
+
+- **Nothing else to install.** You do not need Rust, Julia or a command prompt. The
+  app needs `Tulipa.exe`, `WebView2Loader.dll`, `libc++.dll` and `libunwind.dll`,
+  which sit together in the root. The Microsoft Edge WebView2 runtime it uses is
+  part of Windows 10 and 11.
+- **Solvers.** HiGHS is built in. Gurobi, CPLEX and Xpress are detected
+  automatically when they are installed and licensed on the computer.
+- **Where things are saved.** Runs go to `Documents\Tulipa\runs` by default
+  (changeable in the app). Settings and the browser cache go to `%APPDATA%\Tulipa`,
+  so the repository folder stays clean.
+
+Developers rebuild `Tulipa.exe` after changing the code with
+`tools\package-ui.ps1` (see [Desktop app](#desktop-app)).
+
+## About
 This is a solver-neutral Rust reimplementation of
 [TulipaEnergyModel.jl](https://github.com/TulipaEnergy/TulipaEnergyModel.jl),
 based on upstream commit `c5c1b11bb409f74ddcfcdb8d9e41438f5ed66df4`.
@@ -152,14 +176,25 @@ mapped Rust files, then regenerate the map rows with the new commit and blobs.
 
 ## Desktop app
 
+`Tulipa.exe` in the repository root is the prebuilt app (see
+[Quick start](#quick-start-no-installation)). To run it from source instead:
+
 ```powershell
 cargo run --release -p tulipa-ui
 ```
 
-`tulipa-ui` opens a native window (WebView2), so no command prompt is needed.
+After changing the model, clustering or UI code, refresh the committed app and
+commit the four root files (`Tulipa.exe` and its three DLLs):
+
+```powershell
+.\tools\package-ui.ps1          # builds the stripped `app` profile and copies it to the root
+.\tools\package-ui.ps1 -Zip     # also writes target\dist\Tulipa.zip
+```
+
+The app opens a native window (WebView2), so no command prompt is needed.
 It finds HiGHS (bundled) and installed Gurobi, CPLEX and Xpress libraries.
 See [crates/tulipa-ui/README.md](crates/tulipa-ui/README.md) for the
-features, solver detection and how to share the app with users who do not have Rust.
+features and solver detection.
 
 ## Running
 

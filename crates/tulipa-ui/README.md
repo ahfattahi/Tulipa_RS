@@ -64,12 +64,13 @@ build script copies the run-time DLLs next to `target\release\tulipa-ui.exe`:
 
 ## Sharing with users
 
-Users do not need Rust. `tools\package-ui.ps1` builds the release exe and puts
-these files in `target\dist\TulipaUI` and `target\dist\TulipaUI.zip`; share
-the zip:
+Users do not need Rust: the built app is committed in the repository root as
+`Tulipa.exe`, so they pull the repository and double-click it.
+`tools\package-ui.ps1` refreshes it (stripped `app` profile; `-Zip` also writes
+`target\dist\Tulipa.zip`). The app is these four files, which must stay together:
 
 ```
-tulipa-ui.exe
+Tulipa.exe
 WebView2Loader.dll
 libc++.dll        (llvm-mingw builds only)
 libunwind.dll     (llvm-mingw builds only)
@@ -80,6 +81,7 @@ solvers are not bundled; users install their own and the app detects them.
 
 ## Files and settings
 
-- Settings, remembered input folders and extracted examples are stored in
-  `%APPDATA%\Tulipa` (override with `TULIPA_UI_DATA_DIR`).
+- Settings, remembered input folders, extracted examples and the WebView2 cache
+  are stored in `%APPDATA%\Tulipa` (override with `TULIPA_UI_DATA_DIR`), never
+  next to the exe.
 - The default output folder is `Documents\Tulipa\runs`; change it in the app.

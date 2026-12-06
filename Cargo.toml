@@ -37,6 +37,11 @@ tempfile = "3"
 [profile.dev.package.libduckdb-sys]
 debug = false
 
+# The desktop app committed in the repository root (`tools\package-ui.ps1`).
+[profile.app]
+inherits = "release"
+strip = true
+
 [[example]]
 name = "benchmark"
 path = "Comparison/scripts/rust_benchmark.rs"

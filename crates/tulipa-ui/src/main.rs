@@ -22,7 +22,7 @@ use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoop};
 use tao::window::WindowBuilder;
 use wry::http::Response;
-use wry::WebViewBuilder;
+use wry::{WebContext, WebViewBuilder};
 
 use api::Reply;
 use state::AppState;
@@ -75,7 +75,9 @@ fn open_window() -> Result<(), Box<dyn std::error::Error>> {
         .with_min_inner_size(LogicalSize::new(960.0, 640.0))
         .build(&event_loop)?;
     let protocol_state = state.clone();
-    let _webview = WebViewBuilder::new()
+    // Keep the WebView2 cache with the settings instead of next to the exe (the repository root).
+    let mut web_context = WebContext::new(Some(state.data_dir.join("WebView2")));
+    let _webview = WebViewBuilder::new_with_web_context(&mut web_context)
         .with_asynchronous_custom_protocol("tulipa".into(), move |_id, request, responder| {
             let state = protocol_state.clone();
             std::thread::spawn(move || {
