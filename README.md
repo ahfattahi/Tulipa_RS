@@ -12,6 +12,44 @@ symbolic API, and finite tests are not a proof for every possible input.
 
 See [Comparison](Comparison/README.md) for Rust vs Julia model-building benchmarks.
 
+## How it works
+
+Tulipa_RS is a single executable (or library) with no Julia dependency:
+
+1. **Input.** The CSV input folder is loaded into an in-memory DuckDB
+   database, checked against the upstream input schema, filled with schema
+   defaults and validated (`input-schemas`, `data-preparation`,
+   `data-validation`).
+2. **Indices.** The same SQL as upstream (`src/sql/*.sql`) creates the
+   tables that list every variable and constraint: time partitions,
+   resolutions, years, scenarios and so on.
+3. **Model building.** Rust code in `variables/`, `expressions/`,
+   `constraints/` and `objectives/` reads those tables and writes the model
+   directly into a sparse matrix (`matrix::SparseModel`: column bounds,
+   objective, row bounds and the coefficients in compressed-column form).
+   Independent constraint families are built in parallel with `rayon`, and
+   DuckDB runs its queries in parallel. Both use min(8, 80% of the logical
+   cores) by default; change this with `--threads`. Unlike JuMP, there is no
+   symbolic expression layer in between.
+4. **Solving.** The finished matrix is passed in one call to a solver through
+   the `solve_model::Solver` trait, or written to an MPS file (`--mps`) for
+   any other solver:
+   - **HiGHS** is compiled into the executable (`--features highs-solver`).
+   - **Gurobi, CPLEX and FICO Xpress** are not compiled in. When a solve
+     starts, Tulipa_RS finds the solver's C library on the machine (for
+     example `gurobi130.dll`, `cplex2220.dll` or `xprs.dll`), loads it, and
+     calls its C API (`GRBXloadmodel`, `CPXcopylp`, `XPRSloadlp`). This is why
+     one executable works with any installed version of these solvers.
+     Mixed-integer models get duals by fixing the integer values and
+     re-solving the LP.
+5. **Output.** Primal values, duals and objective components are written back
+   to DuckDB tables with the same names as upstream and can be exported as
+   CSV. The command line prints a JSON summary on stdout.
+
+The release package is `tulipa-energy-model.exe` plus `libc++.dll` and
+`libunwind.dll` (the llvm-mingw runtime). Users provide their own commercial
+solver and its licence.
+
 The [upstream file mapping](upstream-file-map.csv) records the source revision,
 Git blob ID, planned destination and current status for Julia source and test
 files, input fixtures, and the model's SQL and input schema. `copied_not_integrated` means an
@@ -34,14 +72,32 @@ objective and constraint families, including investment/decommissioning,
 compact vintages, storage, commitment/ramping, transport, DC power flow and CVaR.
 `create_model::compile_model` normalizes and validates the input before building
 the model. Missing schema fails fast; domain validation errors are aggregated
-in `DataValidationError`. The solver-neutral interface provides optional native
-HiGHS and Gurobi 13 backends.
+in `DataValidationError`. The solver-neutral interface provides HiGHS, Gurobi,
+CPLEX and FICO Xpress backends.
 
-Enable the native HiGHS binding with `--features highs-solver`; building it
-requires CMake, a C/C++ toolchain and libclang. Enable Gurobi 13 with
-`--features gurobi-solver`, set `GUROBI_HOME` to its installation, and provide
-an appropriate Gurobi license. Implement `solve_model::Solver` for other
-backends. Both return termination status and any feasible primal solution; row
+Enable the HiGHS binding, which is compiled into the executable, with
+`--features highs-solver`; building it requires CMake, a C/C++ toolchain and
+libclang. Gurobi, CPLEX and Xpress are always available and need nothing at
+build time: their C libraries are loaded when a solve starts. One executable
+therefore works with whichever version the user has installed (Gurobi 9.0+,
+CPLEX 12.6+, Xpress 8.4+; tested with Gurobi 11, 12 and 13, CPLEX 22.2 and
+Xpress 10). The user supplies the solver and its licence. Libraries are found
+in this order, choosing the newest version in a directory:
+
+| Solver | Override | Then searched |
+| --- | --- | --- |
+| Gurobi | `TULIPA_GUROBI_LIBRARY` | `GUROBI_HOME`, `C:\gurobi*\win64`, `/opt/gurobi*/linux64`, `/Library/gurobi*/macos_universal2`, then `PATH`/`LD_LIBRARY_PATH` |
+| CPLEX | `TULIPA_CPLEX_LIBRARY` | `CPLEX_HOME`, `CPLEX_STUDIO_DIR*`, default IBM ILOG install folders, then `PATH`/`LD_LIBRARY_PATH` |
+| Xpress | `TULIPA_XPRESS_LIBRARY` | `XPRESSDIR`, default FICO install folders, then `PATH`/`LD_LIBRARY_PATH` |
+
+The override is the full path of the library file, for example
+`gurobi120.dll`, `cplex2220.dll` or `xprs.dll`. Options from
+`--parameters` are passed by name (Gurobi parameter, CPLEX parameter such as
+`CPXPARAM_Threads`, or Xpress control such as `THREADS`); unknown names are
+errors. The CLI turns Gurobi's console log off unless `LogToConsole` is set,
+so stdout stays valid JSON. The `gurobi-solver`, `cplex-solver` and
+`xpress-solver` features only enable the tests that need those solvers.
+Implement `solve_model::Solver` for other backends. All return termination status and any feasible primal solution; row
 and column duals are returned only when the solver has them. Mixed-integer
 solutions have no direct duals; `fixed_integer_duals` obtains duals by fixing
 the incumbent integer values and re-solving the resulting LP.
@@ -60,7 +116,7 @@ total when CVaR is active.
 ```powershell
 cargo run --release -- tests\fixtures\Tiny
 cargo run --release --features highs-solver -- tests\fixtures\Tiny --solve --output results
-cargo run --release --features gurobi-solver -- tests\fixtures\Tiny --solve --solver gurobi
+cargo run --release -- tests\fixtures\Tiny --solve --solver gurobi   # or cplex, xpress
 ```
 
 The CLI compiles only unless `--solve` is explicitly passed. It supports

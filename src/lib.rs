@@ -1,4 +1,5 @@
-#![forbid(unsafe_code)]
+// Only the runtime-loaded solver bindings in src/solvers/ may opt in to unsafe code.
+#![deny(unsafe_code)]
 
 pub mod constraints;
 #[path = "create-model.rs"]

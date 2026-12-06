@@ -17,40 +17,57 @@ fn invalid(message: &str) -> io::Error {
 }
 
 fn make_solver(name: &str, parameters: Option<&str>) -> Result<Box<dyn Solver>, Box<dyn Error>> {
-    #[cfg(any(feature = "highs-solver", feature = "gurobi-solver"))]
-    let settings = match parameters {
+    use tulipa_energy_model::solve_model::{cplex, gurobi, xpress};
+    let mut parameters = match parameters {
         Some(path) => tulipa_energy_model::read_parameters_from_file(path)?,
         None => tulipa_energy_model::default_parameters(match name {
             "highs" => "HiGHS",
             "gurobi" => "Gurobi",
-            _ => return Err(invalid("unknown solver").into()),
+            "cplex" => "CPLEX",
+            "xpress" => "Xpress",
+            _ => return Err(invalid("unknown solver; use highs, gurobi, cplex or xpress").into()),
         }),
     };
-    #[cfg(not(any(feature = "highs-solver", feature = "gurobi-solver")))]
-    let _ = parameters;
+    // The CLI prints JSON on stdout, so keep Gurobi's log (including licence
+    // banners) off the console unless the user asks for it.
+    if name == "gurobi" && !parameters.contains_key("LogToConsole") {
+        parameters.insert("LogToConsole".into(), toml::Value::Integer(0));
+    }
     match name {
         #[cfg(feature = "highs-solver")]
         "highs" => Ok(Box::new(
-            tulipa_energy_model::solve_model::highs::HighsSolver {
-                parameters: settings,
-            },
+            tulipa_energy_model::solve_model::highs::HighsSolver { parameters },
         )),
-        #[cfg(feature = "gurobi-solver")]
-        "gurobi" => Ok(Box::new(
-            tulipa_energy_model::solve_model::gurobi::GurobiSolver {
-                parameters: settings,
-            },
-        )),
-        _ => {
-            Err(invalid("unknown or disabled solver; enable highs-solver or gurobi-solver").into())
+        #[cfg(not(feature = "highs-solver"))]
+        "highs" => {
+            Err(invalid("this build has no HiGHS; rebuild with --features highs-solver").into())
         }
+        "gurobi" => Ok(Box::new(gurobi::GurobiSolver { parameters })),
+        "cplex" => Ok(Box::new(cplex::CplexSolver { parameters })),
+        "xpress" => Ok(Box::new(xpress::XpressSolver { parameters })),
+        _ => Err(invalid("unknown solver; use highs, gurobi, cplex or xpress").into()),
+    }
+}
+
+/// Path and version of the runtime-loaded solver library, for the output report.
+fn solver_library(name: &str) -> serde_json::Value {
+    use tulipa_energy_model::solve_model::{cplex, gurobi, xpress};
+    let info = match name {
+        "gurobi" => gurobi::library_info(),
+        "cplex" => cplex::library_info(),
+        "xpress" => xpress::library_info(),
+        _ => return json!(null),
+    };
+    match info {
+        Ok(info) => json!({ "path": info.path, "version": info.version }),
+        Err(error) => json!({ "error": error.to_string() }),
     }
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args().skip(1);
     let folder = args.next().ok_or_else(|| invalid(
-        "usage: tulipa-energy-model <input folder> [--solve] [--solver highs|gurobi] [--parameters file] [--output folder] [--mps file] [--no-duals] [--threads N] [--show-log none|minimal|detailed]",
+        "usage: tulipa-energy-model <input folder> [--solve] [--solver highs|gurobi|cplex|xpress] [--parameters file] [--output folder] [--mps file] [--no-duals] [--threads N] [--show-log none|minimal|detailed]",
     ))?;
     let mut solve = false;
     let mut solver_name = "highs".to_owned();
@@ -125,6 +142,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let result = json!({
             "status": scenario.result.solver_status,
             "objective": scenario.result.solution.as_ref().map(|s| s.objective),
+            "solver_library": solver_library(&solver_name),
         });
         (scenario.compiled, scenario.timings, result)
     } else {
