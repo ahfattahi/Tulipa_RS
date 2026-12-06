@@ -299,6 +299,36 @@ Barrier without crossover stops at a convergence tolerance and the two
 implementations order rows differently, so objectives agree only approximately
 (relative difference at most 4.3e-5; the runner accepts up to 1e-4).
 
+### EU-800rd: model preparation versus full run
+
+The README leads with the **18.6x model-preparation speedup**, alongside
+**4.0x faster end-to-end execution when solve time is included**. Both use
+the **same EU-800rd measurements**:
+
+| Timing scope | Rust | Julia | Julia / Rust |
+|---|---:|---:|---:|
+| Model preparation (startup, input loading and validated construction) | 3.2 min | 59.2 min | **18.6x** |
+| End-to-end, including Gurobi solve time | 24.4 min | 98.6 min | **4.0x** |
+| Gurobi optimization only (part of the full run) | 19.8 min | 21.4 min | 1.1x |
+
+Model preparation is the sum of measured runtime startup, package imports,
+CSV loading and validated construction: **191.010 s for Rust** and
+**3,549.439 s for Julia**. It excludes the Gurobi environment, model transfer,
+optimization, solution saving, CSV export and other process overhead. This
+is a phase subtotal from the solved runs, not a separate run without a solver.
+Use the raw `runtime_startup`, `using_seconds`, `warmup_seconds`,
+`load_seconds[0]` and `build_seconds[0]` fields to reproduce it; the last field
+already excludes Gurobi environment creation in Julia.
+
+The full run is `wall_seconds - stages.audit`: **1,463.356 s for Rust** and
+**5,913.240 s for Julia**. The optimization-only row uses `stages.solver`.
+Ratios use unrounded seconds, not the rounded minutes above. Full-run peak
+working set is **23.9 GB versus 56.1 GB**, or **57% less** for Rust.
+
+These are single observations from concurrent runs. The solver-only ratio
+is not a general claim that Rust accelerates Gurobi; the settings match, but
+model ordering and the chosen barrier trajectory can differ.
+
 Cases are built with `make_cases.py` from the 100-day EU case:
 
 - Big and huge: `--rep-day-factor 4` and `8`. Each new day is the hourly average
