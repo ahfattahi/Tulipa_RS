@@ -2234,6 +2234,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 
 [[package]]
+name = "tulipa-clustering"
+version = "0.1.0"
+dependencies = [
+ "duckdb",
+]
+
+[[package]]
 name = "tulipa-energy-model"
 version = "0.1.0"
 dependencies = [
@@ -2244,6 +2251,16 @@ dependencies = [
  "serde_json",
  "tempfile",
  "toml",
+]
+
+[[package]]
+name = "tulipa-ui"
+version = "0.1.0"
+dependencies = [
+ "duckdb",
+ "serde_json",
+ "tulipa-clustering",
+ "tulipa-energy-model",
 ]
 
 [[package]]

@@ -11,4 +11,6 @@ $env:CXX = "$llvm\clang++.exe"
 $env:AR = "$llvm\llvm-ar.exe"
 $env:LIBCLANG_PATH = "$ToolchainRoot\native-build-tools\clang\native"
 $env:CMAKE_GENERATOR = 'Ninja'
+# The host default may be MSVC; this toolchain links with llvm-mingw.
+$env:RUSTUP_TOOLCHAIN = 'stable-x86_64-pc-windows-gnullvm'
 $env:GUROBI_HOME = 'C:\gurobi1300\win64'
