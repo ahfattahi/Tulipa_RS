@@ -11,10 +11,10 @@
 ![Solvers](https://img.shields.io/badge/solvers-HiGHS%20%7C%20Gurobi%20%7C%20CPLEX%20%7C%20Xpress-2E8B57)
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue)
 
-<img src="docs/assets/benchmark-highlights.svg" alt="EU-800rd benchmark: 18.6x faster model preparation (3.2 vs 59.2 min), 4x faster end-to-end including solve (24.4 vs 98.6 min), 57% less peak RAM (23.9 vs 56.1 GB)." width="900">
+<img src="docs/assets/benchmark-highlights.svg" alt="Huge multi-year benchmark: 17.8x faster model building with 8 workers (6.5 vs 115.2 min), 15.1x on one thread (7.6 min), 66% less peak RAM (19.3 vs 56.2 GB)." width="900">
 
-<sub>EU model, 800 representative days · ~12.8 M variables · 13.6 M constraints · 31.5 M nonzeros · Gurobi 13, 8 threads ·
-<a href="Comparison/README.md#eu-800rd-model-preparation-versus-full-run">methodology</a></sub>
+<sub>EU model · 2030, 2040, 2050 · 365 representative days per year · 17.6 M variables · 18.7 M constraints · 41.9 M nonzeros · model building, no solve ·
+<a href="Comparison/README.md#results-model-building-no-solve">methodology</a></sub>
 
 </div>
 
@@ -30,8 +30,8 @@
 
 | | |
 | --- | --- |
-| ⚡ **Fast** | 18.6× faster model preparation, 4× faster end-to-end than Julia |
-| 💾 **Lean** | 57% less peak memory on large models |
+| ⚡ **Fast** | 6–18× faster model building than TulipaEnergyModel.jl; 7.9× faster end to end with Gurobi on a small case |
+| 💾 **Lean** | 66–78% less peak memory when building the model |
 | 🔍 **Solver detection** | HiGHS built in; installed Gurobi, CPLEX and Xpress found automatically |
 | 🗂️ **Simple I/O** | CSV inputs in → `results.duckdb` and CSV exports out |
 | 🧩 **Full model** | Investment, storage, unit commitment, power flow, rolling horizon, clustering |

@@ -24,6 +24,17 @@ r and its variants, so every period keeps its total mapping weight.
 by weighted k-medoids on the hourly profiles (squared Euclidean distance). Every
 removed day is mapped to its closest kept day and the mapping weights are summed,
 so the year keeps its total weight while the kept days stay representative.
+
+--reconstruct-days replaces the representative periods by one representative
+period per period of the year (365 days for the EU data). Day p's profiles are
+the mapping-weighted combination of the representative days it maps to (the
+weights of each period sum to 1), and day p is mapped to itself with weight 1.
+The number of representative days therefore never exceeds the days in a year.
+
+--milestone-years Y1 Y2 ... turns the single-year source into a multi-year case.
+Every row with a milestone or commission year is repeated for each Y, with both
+years set to Y; the discount year becomes the first Y. Use it to scale the model
+over time while keeping at most 365 representative days per year.
 """
 
 import argparse
@@ -171,6 +182,63 @@ def select_rep_periods(tables, k):
     return [medoid + 1 for medoid in medoids]
 
 
+def reconstruct_days(tables):
+    mapping = tables["rep-periods-mapping.csv"][1]
+    periods = OrderedDict()
+    for row in mapping:
+        key = (row["milestone_year"], int(row["period"]), row["scenario"])
+        periods.setdefault(key, []).append((int(row["rep_period"]), float(row["weight"])))
+    for key, weights in periods.items():
+        if abs(sum(weight for _, weight in weights) - 1.0) > 1e-6:
+            raise ValueError(f"mapping weights of period {key} do not sum to 1")
+    if len({(year, scenario) for year, _, scenario in periods}) != 1:
+        raise ValueError("--reconstruct-days needs one milestone year and one scenario")
+    values = OrderedDict()
+    for row in tables["profiles-rep-periods.csv"][1]:
+        series = (row["profile_name"], row["milestone_year"], row["timestep"])
+        values.setdefault(series, {})[int(row["rep_period"])] = float(row["value"])
+    for name, (fields, rows) in tables.items():
+        if "rep_period" not in fields:
+            continue
+        if name == "rep-periods-mapping.csv":
+            result = [{"milestone_year": y, "period": str(p), "rep_period": str(p), "weight": "1.0",
+                       "scenario": s} for y, p, s in periods]
+        elif name == "profiles-rep-periods.csv":
+            result = []
+            for year, period, scenario in periods:
+                for (profile, profile_year, timestep), by_rep in values.items():
+                    if profile_year != year:
+                        continue
+                    value = sum(weight * by_rep[rep] for rep, weight in periods[(year, period, scenario)])
+                    result.append({"profile_name": profile, "milestone_year": year, "rep_period": str(period),
+                                   "timestep": timestep, "value": repr(value)})
+        else:
+            template = [row for row in rows if row["rep_period"] == "1"]
+            result = []
+            for _, period, _ in periods:
+                for row in template:
+                    copy = dict(row)
+                    copy["rep_period"] = str(period)
+                    result.append(copy)
+        tables[name] = (fields, result)
+
+
+YEAR_COLUMNS = ("milestone_year", "commission_year")
+
+
+def expand_years(tables, years):
+    for name, (fields, rows) in tables.items():
+        columns = [column for column in YEAR_COLUMNS if column in fields]
+        if "discount_year" in fields:
+            rows = [{**row, "discount_year": str(years[0])} for row in rows]
+        elif columns:
+            source_years = {row[column] for row in rows for column in columns}
+            if len(source_years) > 1:
+                raise ValueError(f"{name}: --milestone-years needs a single-year source, got {source_years}")
+            rows = [{**row, **{column: str(year) for column in columns}} for year in years for row in rows]
+        tables[name] = (fields, rows)
+
+
 def replicate(fields, rows, copies):
     columns = [column for column in ASSET_COLUMNS if column in fields]
     if not columns:
@@ -193,6 +261,8 @@ def main():
     parser.add_argument("--copies", type=int, default=1)
     parser.add_argument("--rep-day-factor", type=int, default=1)
     parser.add_argument("--select-rep-periods", type=int)
+    parser.add_argument("--reconstruct-days", action="store_true")
+    parser.add_argument("--milestone-years", type=int, nargs="+")
     args = parser.parse_args()
     if (args.copies < 1 or args.rep_day_factor < 1
             or (args.rep_periods is not None and args.rep_periods < 1)):
@@ -207,8 +277,12 @@ def main():
     if args.select_rep_periods is not None:
         kept = select_rep_periods(tables, args.select_rep_periods)
         print("Kept representative periods:", " ".join(map(str, kept)))
+    if args.reconstruct_days:
+        reconstruct_days(tables)
     if args.rep_day_factor > 1:
         multiply_rep_days(tables, args.rep_day_factor)
+    if args.milestone_years:
+        expand_years(tables, args.milestone_years)
     for name, (fields, rows) in tables.items():
         write(args.target / name, fields, rows)
 

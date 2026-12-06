@@ -3,22 +3,17 @@
 \begin{frame}{Method and interpretation}
   \fontsize{8}{9.6}\selectfont
   \begin{itemize}
-    \item \textbf{Cases:} small = 15 typical EU days chosen by weighted k-medoids, $\times$ 2 (30 days);
-      big and huge = all 100 EU days $\times$ 4 and $\times$ 8 (400 and 800 days).
-      New days are taken from existing days with a fixed stride, and the year's weights are split over them.
-      There is no copying of the system.
-    \item \textbf{Solver:} the same Gurobi 13.0.3 library in both (Tulipa\_RS loads the Gurobi.jl artifact).
-      Method = barrier, Threads = 8, Crossover = 0; other settings are defaults.
-    \item \textbf{Stages:} Gurobi environment and model loading (\emph{To Gurobi}), optimization,
-      reading primal/dual values back and storing them in DuckDB (\emph{Save solution}), and CSV export.
-    \item \textbf{Julia JIT:} all compilation time, including compilation outside the timed phases.
-      In the model-only cohort part of this was reported as \emph{Other}.
-    \item \textbf{Parallel runs:} all six processes started together (8 Gurobi threads each on 64 cores).
-      Short runs finished first, so later runs had less contention. Indicative timings only.
-    \item Objectives differ slightly because barrier without crossover stops at a tolerance and the row order differs.
+    \item \textbf{Multi-year cases:} built by \texttt{make\_cases.py} from the upstream EU benchmark with
+      \texttt{--milestone-years 2030 2040 2050}. Small and medium keep 10 / 30 typical days per year
+      (weighted k-medoids); large keeps all 100; huge rebuilds all 365 days (\texttt{--reconstruct-days}).
+    \item \textbf{Runs:} one fresh process per sample, strictly one after another:
+      \TulipaRS{} with 1 and 8 build workers, \TulipModel{} with 1 thread. No solver is loaded.
+    \item \textbf{Time:} process start to built model. Julia start-up, package loading and JIT are included;
+      Julia's post-build JuMP counting audit is excluded.
+    \item \textbf{RAM:} peak working set / RSS of the whole process after the model is built.
+    \item \textbf{Gurobi case:} 15 typical EU days $\times$ 2 (30 days, one year). Gurobi 13.0.3 in both
+      (\TulipaRS{} loads the Gurobi.jl artifact); barrier, 8 threads, no crossover.
+      Objectives differ slightly because barrier without crossover stops at a tolerance.
   \end{itemize}
-  \evidence{Source: Comparison/results/gurobi-cold and gurobi-small-15x2. Solutions are written to the ignored solutions folder.}
+  \evidence{Sources: Comparison/results/multiyear-final, multiyear-huge-final and gurobi-small-15x2; chart values in chart-data.csv.}
 \end{frame}
-
-\appendix
-\input{generated/gurobi-stage-details}

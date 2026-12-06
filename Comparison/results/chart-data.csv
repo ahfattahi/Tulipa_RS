@@ -1,0 +1,119 @@
+case,rep_days_per_year,implementation,samples,metric,value,unit
+EU-MY-10rd,10,julia,2,"Start-up, packages",3.014638491255188,s
+EU-MY-10rd,10,julia,2,JIT compilation,29.011445700000003,s
+EU-MY-10rd,10,julia,2,Read and validate,2.34746295,s
+EU-MY-10rd,10,julia,2,Pre-processing,3.1976217,s
+EU-MY-10rd,10,julia,2,Model assembly,19.7075317,s
+EU-MY-10rd,10,julia,2,Other,1.1280246087512786,s
+EU-MY-10rd,10,julia,2,run_excluding_audit,58.406725150006466,s
+EU-MY-10rd,10,julia,2,peak_ram_after_build,3.000879104,GB
+EU-MY-10rd,10,rust,2,"Start-up, packages",0.0159757137298584,s
+EU-MY-10rd,10,rust,2,JIT compilation,0.0,s
+EU-MY-10rd,10,rust,2,Read and validate,0.70756985,s
+EU-MY-10rd,10,rust,2,Pre-processing,1.8450212499999998,s
+EU-MY-10rd,10,rust,2,Model assembly,4.9154145499999995,s
+EU-MY-10rd,10,rust,2,Other,0.19361693631084131,s
+EU-MY-10rd,10,rust,2,run_excluding_audit,7.6775983000406995,s
+EU-MY-10rd,10,rust,2,peak_ram_after_build,0.660178944,GB
+EU-MY-10rd,10,rust-parallel,2,"Start-up, packages",0.016486644744873047,s
+EU-MY-10rd,10,rust-parallel,2,JIT compilation,0.0,s
+EU-MY-10rd,10,rust-parallel,2,Read and validate,0.70815655,s
+EU-MY-10rd,10,rust-parallel,2,Pre-processing,1.8519765499999998,s
+EU-MY-10rd,10,rust-parallel,2,Model assembly,1.95148865,s
+EU-MY-10rd,10,rust-parallel,2,Other,0.1760576052655729,s
+EU-MY-10rd,10,rust-parallel,2,run_excluding_audit,4.704166000010446,s
+EU-MY-10rd,10,rust-parallel,2,peak_ram_after_build,0.694925312,GB
+EU-MY-30rd,30,julia,2,"Start-up, packages",3.2525314070648195,s
+EU-MY-30rd,30,julia,2,JIT compilation,31.17350325,s
+EU-MY-30rd,30,julia,2,Read and validate,2.5141915,s
+EU-MY-30rd,30,julia,2,Pre-processing,9.1933025,s
+EU-MY-30rd,30,julia,2,Model assembly,80.858966,s
+EU-MY-30rd,30,julia,2,Other,1.5572155430473629,s
+EU-MY-30rd,30,julia,2,run_excluding_audit,128.5497102001122,s
+EU-MY-30rd,30,julia,2,peak_ram_after_build,6.411730944,GB
+EU-MY-30rd,30,rust,2,"Start-up, packages",0.019297122955322266,s
+EU-MY-30rd,30,rust,2,JIT compilation,0.0,s
+EU-MY-30rd,30,rust,2,Read and validate,0.93919045,s
+EU-MY-30rd,30,rust,2,Pre-processing,6.4362356499999995,s
+EU-MY-30rd,30,rust,2,Model assembly,12.93844665,s
+EU-MY-30rd,30,rust,2,Other,0.48872172707794626,s
+EU-MY-30rd,30,rust,2,run_excluding_audit,20.82189160003327,s
+EU-MY-30rd,30,rust,2,peak_ram_after_build,1.706637312,GB
+EU-MY-30rd,30,rust-parallel,2,"Start-up, packages",0.015065431594848633,s
+EU-MY-30rd,30,rust-parallel,2,JIT compilation,0.0,s
+EU-MY-30rd,30,rust-parallel,2,Read and validate,0.9466512,s
+EU-MY-30rd,30,rust-parallel,2,Pre-processing,6.68081735,s
+EU-MY-30rd,30,rust-parallel,2,Model assembly,6.090367949999999,s
+EU-MY-30rd,30,rust-parallel,2,Other,0.5486207184439751,s
+EU-MY-30rd,30,rust-parallel,2,run_excluding_audit,14.281522650038823,s
+EU-MY-30rd,30,rust-parallel,2,peak_ram_after_build,1.784608768,GB
+EU-MY-100rd,100,julia,2,"Start-up, packages",3.475704818334961,s
+EU-MY-100rd,100,julia,2,JIT compilation,32.0315917,s
+EU-MY-100rd,100,julia,2,Read and validate,3.9798772000000002,s
+EU-MY-100rd,100,julia,2,Pre-processing,37.63884975,s
+EU-MY-100rd,100,julia,2,Model assembly,574.3032650499999,s
+EU-MY-100rd,100,julia,2,Other,5.424940131744393,s
+EU-MY-100rd,100,julia,2,run_excluding_audit,656.8542286500794,s
+EU-MY-100rd,100,julia,2,peak_ram_after_build,16.094932991999997,GB
+EU-MY-100rd,100,rust,2,"Start-up, packages",0.03227269649505615,s
+EU-MY-100rd,100,rust,2,JIT compilation,0.0,s
+EU-MY-100rd,100,rust,2,Read and validate,1.5463621500000002,s
+EU-MY-100rd,100,rust,2,Pre-processing,21.00224875,s
+EU-MY-100rd,100,rust,2,Model assembly,35.743188450000005,s
+EU-MY-100rd,100,rust,2,Other,1.3357179534518977,s
+EU-MY-100rd,100,rust,2,run_excluding_audit,59.65978999994695,s
+EU-MY-100rd,100,rust,2,peak_ram_after_build,5.32714496,GB
+EU-MY-100rd,100,rust-parallel,2,"Start-up, packages",0.01862657070159912,s
+EU-MY-100rd,100,rust-parallel,2,JIT compilation,0.0,s
+EU-MY-100rd,100,rust-parallel,2,Read and validate,1.56906385,s
+EU-MY-100rd,100,rust-parallel,2,Pre-processing,22.70993345,s
+EU-MY-100rd,100,rust-parallel,2,Model assembly,18.25037665,s
+EU-MY-100rd,100,rust-parallel,2,Other,2.1378244292912214,s
+EU-MY-100rd,100,rust-parallel,2,run_excluding_audit,44.68582494999282,s
+EU-MY-100rd,100,rust-parallel,2,peak_ram_after_build,5.5452200959999995,GB
+EU-MY-365rd,365,julia,1,"Start-up, packages",3.7279351970703125,s
+EU-MY-365rd,365,julia,1,JIT compilation,72.695322,s
+EU-MY-365rd,365,julia,1,Read and validate,8.1800959,s
+EU-MY-365rd,365,julia,1,Pre-processing,156.31986609999998,s
+EU-MY-365rd,365,julia,1,Model assembly,6589.8303866999995,s
+EU-MY-365rd,365,julia,1,Other,78.67448140276429,s
+EU-MY-365rd,365,julia,1,run_excluding_audit,6909.428087299835,s
+EU-MY-365rd,365,julia,1,peak_ram_after_build,56.247611392,GB
+EU-MY-365rd,365,rust,1,"Start-up, packages",0.019283294677734375,s
+EU-MY-365rd,365,rust,1,JIT compilation,0.0,s
+EU-MY-365rd,365,rust,1,Read and validate,4.2906207,s
+EU-MY-365rd,365,rust,1,Pre-processing,110.4191697,s
+EU-MY-365rd,365,rust,1,Model assembly,318.7071828,s
+EU-MY-365rd,365,rust,1,Other,22.74353490529853,s
+EU-MY-365rd,365,rust,1,run_excluding_audit,456.17979139997624,s
+EU-MY-365rd,365,rust,1,peak_ram_after_build,19.266834432,GB
+EU-MY-365rd,365,rust-parallel,1,"Start-up, packages",0.016597270965576172,s
+EU-MY-365rd,365,rust-parallel,1,JIT compilation,0.0,s
+EU-MY-365rd,365,rust-parallel,1,Read and validate,4.5173286,s
+EU-MY-365rd,365,rust-parallel,1,Pre-processing,107.11515229999999,s
+EU-MY-365rd,365,rust-parallel,1,Model assembly,221.7154615,s
+EU-MY-365rd,365,rust-parallel,1,Other,54.005740229065566,s
+EU-MY-365rd,365,rust-parallel,1,run_excluding_audit,387.37027990003116,s
+EU-MY-365rd,365,rust-parallel,1,peak_ram_after_build,20.121038848,GB
+EU-small-15x2rd,30,rust-parallel,1,"Start-up, packages",0.02752995491027832,s
+EU-small-15x2rd,30,rust-parallel,1,JIT compilation,0.0,s
+EU-small-15x2rd,30,rust-parallel,1,Read and validate,0.6015501000000001,s
+EU-small-15x2rd,30,rust-parallel,1,Pre-processing,1.8280523999999998,s
+EU-small-15x2rd,30,rust-parallel,1,Model assembly,1.5194573,s
+EU-small-15x2rd,30,rust-parallel,1,To Gurobi,0.294083,s
+EU-small-15x2rd,30,rust-parallel,1,Gurobi solve,4.1853733,s
+EU-small-15x2rd,30,rust-parallel,1,Save and export,0.9016452,s
+EU-small-15x2rd,30,rust-parallel,1,Other,0.17028214505295125,s
+EU-small-15x2rd,30,rust-parallel,1,run_excluding_audit,9.52797339996323,s
+EU-small-15x2rd,30,rust-parallel,1,peak_ram_whole_run,1.02588416,GB
+EU-small-15x2rd,30,julia,1,"Start-up, packages",8.165002151617433,s
+EU-small-15x2rd,30,julia,1,JIT compilation,31.8960266,s
+EU-small-15x2rd,30,julia,1,Read and validate,1.4619222000000003,s
+EU-small-15x2rd,30,julia,1,Pre-processing,2.4713144999999996,s
+EU-small-15x2rd,30,julia,1,Model assembly,17.4815101,s
+EU-small-15x2rd,30,julia,1,To Gurobi,3.0046641000000003,s
+EU-small-15x2rd,30,julia,1,Gurobi solve,5.1868064,s
+EU-small-15x2rd,30,julia,1,Save and export,4.7558793,s
+EU-small-15x2rd,30,julia,1,Other,1.0650247484321653,s
+EU-small-15x2rd,30,julia,1,run_excluding_audit,75.4881501000496,s
+EU-small-15x2rd,30,julia,1,peak_ram_whole_run,3.704737792,GB

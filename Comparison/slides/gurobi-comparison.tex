@@ -1,101 +1,148 @@
-\begin{frame}{Benchmark models: identical size in Tulipa\_RS and Tulipa.jl}
-  \framesubtitle{All three built the same way from the EU case: typical days, blended with donor days}
-  \small\renewcommand{\arraystretch}{1.45}\setlength{\tabcolsep}{4pt}
-  \resizebox{\textwidth}{!}{\input{generated/gurobi-models}}
-  \vspace{3mm}
-  \begin{itemize}
-    \item Same variables, constraints and nonzeros in both implementations.
-    \item Both reach Gurobi status \emph{optimal}; objectives agree within $10^{-4}$ (barrier without crossover stops at a tolerance).
-  \end{itemize}
-  \evidence{Small = 15 typical days (k-medoids) $\times$ 2; big/huge = all 100 EU days $\times$ 4 / $\times$ 8.
-  Blended days smooth extremes, so costs are below the original 100-day EU case (11.8M); they are comparable with each other.}
+\begin{frame}{Test design: three milestone years, at most 365 representative days per year}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Size} & \textbf{Rep.\ days} & \textbf{Rep.\ days} & \textbf{Variables} & \textbf{Constr.} & \textbf{Nonzeros}\\
+ & \textbf{per year} & \textbf{total} & & & \\
+\midrule
+\csname @@input\endcsname generated/sizes.tex
+\bottomrule
+\end{tabular}
+\evidence{Counts are identical in \TulipaRS{} and \TulipModel{} for every size.}
+\end{column}
+\begin{column}{0.37\textwidth}
+\footnotesize
+\begin{itemize}
+\item Source: upstream EU benchmark (100 representative days, 365 days, 2050).
+\item Every size models \textbf{2030, 2040 and 2050}; each year keeps all 365 days.
+\item Small / medium: 10 / 30 real representative days (weighted k-medoids).
+\item Large: all 100 representative days.
+\item Huge: 365 days per year, each rebuilt from its upstream mapping weights.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\takeaway{The problem grows with more years and more representative days, never beyond 365 days per year.}
 \end{frame}
 
-\begin{frame}{Main comparison: end to end with Gurobi}
-  \framesubtitle{Process start to exit, including solve, solution retrieval, saving and CSV export}
-  \small\renewcommand{\arraystretch}{1.35}\setlength{\tabcolsep}{3pt}
-  \resizebox{\textwidth}{!}{\input{generated/gurobi-summary}}
-  \vspace{2mm}
-  \begin{itemize}
-    \item Gurobi 13.0.3 in both: barrier, 8 threads, no crossover, same settings.
-    \item Solution with duals read back, stored in DuckDB and exported to CSV.
-    \item Gurobi time is similar in both; Tulipa\_RS saves time and RAM everywhere else.
-  \end{itemize}
-  \evidence{One fresh-process sample per variant; all six runs executed in parallel on a 64-core machine.}
+\begin{frame}{Faster model building and less RAM at every size}
+\begin{columns}[T]
+\begin{column}{0.24\textwidth}\statcard{Small (30 rep.\ days)}{\smallSpeedOne$\times$}{faster: \smallJlTime{} $\to$ \smallRsTime}{\smallRamSaved\%}\end{column}
+\begin{column}{0.24\textwidth}\statcard{Medium (90 rep.\ days)}{\mediumSpeedOne$\times$}{faster: \mediumJlTime{} $\to$ \mediumRsTime}{\mediumRamSaved\%}\end{column}
+\begin{column}{0.24\textwidth}\statcard{Large (300 rep.\ days)}{\largeSpeedOne$\times$}{faster: \largeJlTime{} $\to$ \largeRsTime}{\largeRamSaved\%}\end{column}
+\begin{column}{0.24\textwidth}\statcard{Huge (1,095 rep.\ days)}{\hugeSpeedOne$\times$}{faster: \hugeJlTime{} $\to$ \hugeRsTime}{\hugeRamSaved\%}\end{column}
+\end{columns}
+\vspace{3mm}
+\takeaway{Like for like (one thread each), \TulipaRS{} builds the same model faster and with less RAM at every size. With 8 workers the huge case takes \hugeRsEightTime{} (\hugeSpeedEight$\times$ faster).}
+\evidence{Time: fresh process to built model (start-up, JIT, reading, validation, model construction), excluding Julia's post-build counting audit. RAM: peak working set after the build. Medians of 2 runs; huge: 1 run.}
 \end{frame}
 
-\begin{frame}{Small: where the time goes}
-  \framesubtitle{0.5M variables / 0.5M constraints / 1.3M nonzeros | seconds}
-  \centering\input{generated/gurobi-small-stages}
-  \par\raggedright\vspace{1mm}
-  \input{generated/gurobi-legend-notes}
+\begin{frame}{Where the time goes: stacked build time per size}
+\centering
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\centering\input{generated/small-time}\end{column}
+\begin{column}{0.49\textwidth}\centering\input{generated/medium-time}\end{column}
+\end{columns}
+\vspace{0mm}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\centering\input{generated/large-time}\end{column}
+\begin{column}{0.49\textwidth}\centering\input{generated/huge-time}\end{column}
+\end{columns}
+\vspace{0mm}
+\input{generated/legend}
+\evidence{Each panel has its own axis. Julia JIT compilation is a fixed cost; model assembly grows with the problem and dominates \TulipModel{} at large sizes.}
 \end{frame}
 
-\begin{frame}{Big: where the time goes}
-  \framesubtitle{6.4M variables / 6.8M constraints / 16M nonzeros | seconds}
-  \centering\input{generated/gurobi-big-stages}
-  \par\raggedright\vspace{1mm}
-  \input{generated/gurobi-legend-notes}
+\begin{frame}{How much of \TulipModel's time and RAM \TulipaRS{} removes}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{Build time} {\scriptsize(\TulipaRS{}, 1 worker)}\par\vspace{1mm}
+\input{generated/time-share}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Peak RAM after build}\par\vspace{1mm}
+\input{generated/ram-share}
+\end{column}
+\end{columns}
+\vspace{2mm}
+{\scriptsize\textcolor{TNOblue}{\rule{2.2mm}{2.2mm}}\,still needed by \TulipaRS\hspace{4mm}\textcolor{SaveGreen}{\rule{2.2mm}{2.2mm}}\,saved by \TulipaRS}
+\vspace{1mm}
+\takeaway{Absolute savings grow with size: on the huge case \TulipaRS{} needs \hugeRsRam{} instead of \hugeJlRam{} GB of RAM.}
 \end{frame}
 
-\begin{frame}{Huge: where the time goes}
-  \framesubtitle{13M variables / 14M constraints / 32M nonzeros | seconds}
-  \centering\input{generated/gurobi-huge-stages}
-  \par\raggedright\vspace{1mm}
-  \input{generated/gurobi-legend-notes}
+\begin{frame}{End to end with Gurobi: build, solve, save and export}
+\centering
+\input{generated/gurobi-time}
+\par\vspace{1mm}
+\input{generated/gurobi-legend}
+\par\raggedright\vspace{2mm}
+\footnotesize
+\begin{itemize}
+\item \gurobiVars{} variables, \gurobiCons{} constraints; same Gurobi 13.0.3 settings in both (barrier, 8 threads, no crossover).
+\item \textbf{\gurobiSpeed$\times$ faster end to end} (\gurobiJlTime{} $\to$ \gurobiRsTime); Gurobi itself takes \gurobiRsSolve{} vs \gurobiJlSolve{} s.
+\item \textbf{\gurobiRamSaved\% less peak RAM} for the whole run (\gurobiJlRam{} $\to$ \gurobiRsRam{} GB); objectives differ by \gurobiSpread{} (relative).
+\end{itemize}
+\takeaway{The solver time is similar; \TulipaRS{} saves time in everything around it.}
+\evidence{One fresh-process run per version; small one-year case only. Julia's counting audit excluded.}
 \end{frame}
 
-\begin{frame}{RAM usage: Tulipa\_RS vs Tulipa.jl}
-  \framesubtitle{Whole-process peak working set / RSS, including Gurobi | decimal GB}
-  \centering\input{generated/gurobi-memory}
-  \par\raggedright
-  \evidence{Includes Gurobi's own memory, which is similar in both implementations.}
+\begin{frame}{Trade-offs}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{\color{TNOblue}\TulipaRS}\par\vspace{1mm}
+\footnotesize
+\begin{itemize}
+\advantage{Faster model building at every size; no JIT warm-up}
+\advantage{\hugeRamSaved--\smallRamSaved\% less peak RAM}
+\advantage{One compiled \texttt{.exe}: no Julia or packages to install}
+\advantage{Optional parallel build; HiGHS built in, Gurobi, CPLEX, Xpress at run time}
+\advantage{Identical model size (variables, constraints, nonzeros)}
+\disadvantage{Made by AI; requires independent review and validation}
+\disadvantage{Not the official model: upstream changes must be ported}
+\disadvantage{Custom constraints need Rust code and recompiling}
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{\color{TNOorange}\TulipModel}\par\vspace{1mm}
+\footnotesize
+\begin{itemize}
+\advantage{Reference implementation, developed and reviewed by the Tulipa team}
+\advantage{JuMP: easy to inspect the model and add constraints}
+\advantage{Larger community, documentation and test history}
+\disadvantage{Slower model building; gap widens on large problems}
+\disadvantage{Higher RAM; the huge model needs \hugeJlRam{} GB}
+\disadvantage{Start-up, packages and JIT in every fresh process}
+\disadvantage{Users must install Julia and packages}
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Pros and cons of both approaches}
-  \framesubtitle{Tulipa\_RS (Rust) versus Tulipa.jl (TulipaEnergyModel.jl, Julia)}
-  \fontsize{8}{9.6}\selectfont
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \textbf{\color{TNOblue}Tulipa\_RS}\par\vspace{1mm}
-      \textcolor{SaveGreen}{\textbf{+}} Ships as one compiled \texttt{.exe}: no Julia, packages or precompilation
-        to install, so much easier for end users\\
-      \textcolor{SaveGreen}{\textbf{+}} Starts instantly; no JIT compilation on each run\\
-      \textcolor{SaveGreen}{\textbf{+}} Faster and leaner in every stage outside the solver
-        (build, solution read-back, saving, export)\\
-      \textcolor{SaveGreen}{\textbf{+}} Loads Gurobi, CPLEX or Xpress at run time; HiGHS built in\\[1mm]
-      \textcolor{TNOorange}{\textbf{--}} Not the official model: upstream updates must be ported via the 1:1 file map\\
-      \textcolor{TNOorange}{\textbf{--}} Adding custom constraints needs Rust code and recompiling (no JuMP macros)\\
-      \textcolor{TNOorange}{\textbf{--}} Equivalence tested on 14 upstream datasets, not proven for every input
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \textbf{\color{TNOorange}Tulipa.jl}\par\vspace{1mm}
-      \textcolor{SaveGreen}{\textbf{+}} Official reference, maintained by the Tulipa team\\
-      \textcolor{SaveGreen}{\textbf{+}} JuMP makes it easy to inspect the model and add constraints interactively\\
-      \textcolor{SaveGreen}{\textbf{+}} Any JuMP-supported solver; wider Tulipa ecosystem (TulipaIO, TulipaClustering)\\
-      \textcolor{SaveGreen}{\textbf{+}} Familiar to the energy-modelling research community\\[1mm]
-      \textcolor{TNOorange}{\textbf{--}} Users must install Julia and packages; first use precompiles\\
-      \textcolor{TNOorange}{\textbf{--}} Startup, package loading and JIT in every fresh process
-        (more JIT when solving and saving)\\
-      \textcolor{TNOorange}{\textbf{--}} Model assembly and JuMP-to-Gurobi copy add large overheads on big models\\
-      \textcolor{TNOorange}{\textbf{--}} Needs much more RAM on top of Gurobi's own memory
-    \end{column}
-  \end{columns}
-  \evidence{Figures from this end-to-end benchmark (build, Gurobi solve, save, export).}
+\begin{frame}{Limitations and strength of evidence}
+\small
+\begin{itemize}
+\item \textbf{Scope:} model-building time and RAM for four sizes; solving only for one small case.
+\item \textbf{Equality checked:} variable, constraint and nonzero counts; not every coefficient.
+\item \textbf{Multi-year data:} the EU benchmark has one year of profiles and costs; 2030 and 2040 reuse the 2050 data.
+\item \textbf{Huge case:} 365 days rebuilt from the representative-day mapping weights, not raw hourly data.
+\item \textbf{Samples:} medians of 2 fresh processes (small--large), 1 process for huge; sequential runs on one shared machine (another user's job overlapped part of the huge \TulipModel{} run).
+\item \textbf{Settings:} DuckDB v1.4.4 with one thread on both sides; Julia 1.10.11 with one thread.
+\end{itemize}
+\vspace{2mm}
+\takeaway{Strong evidence for build-time and RAM savings; validate on production inputs before switching.}
 \end{frame}
 
 \begin{frame}{Conclusion}
-  \small
-  \begin{itemize}
-    \item Same model and same optimum: identical sizes, objectives within $10^{-4}$ (no crossover).
-    \item Gurobi's barrier time is similar in both, so the end-to-end speedup is smaller than for model building.
-    \item Tulipa\_RS is faster in every non-solver stage: startup, build, loading into Gurobi,
-      reading back and saving the solution.
-    \item End to end, Tulipa\_RS is \textcolor{SaveGreen}{\textbf{7.9$\times$ faster}} (small) and
-      \textcolor{SaveGreen}{\textbf{2.7--4.0$\times$ faster}} on big and huge (huge: 24 instead of 99 min),
-      using \textcolor{SaveGreen}{\textbf{57--72\% less RAM}} (huge: 24 instead of 56 GB).
-    \item A single compiled executable makes Tulipa\_RS easier to distribute to users.
-    \item Tulipa.jl remains the reference for new formulation features; keep the 1:1 map to port updates.
-  \end{itemize}
-  \evidence{Validate on your own production inputs before replacing the Tulipa.jl workflow.}
+\begin{itemize}
+\item \textbf{\TulipaRS{} can work as the port of TulipaEnergyModel.jl to save time and memory on large problems.}
+\item Huge multi-year case (1,095 representative days, \hugeVars{} variables): \hugeJlTime{} $\to$ \hugeRsTime{} (1 worker) or \hugeRsEightTime{} (8 workers), \hugeJlRam{} $\to$ \hugeRsRam{} GB RAM.
+\item With Gurobi, the solve time is similar, so the end-to-end gain comes from everything around the solver.
+\item Keep TulipaEnergyModel.jl as the reference for new formulation features; port updates one-to-one.
+\item Because \TulipaRS{} is made by AI, review the code and validate results before production use.
+\end{itemize}
+\vspace{3mm}
+\takeaway{Use \TulipaRS{} for large multi-year studies; keep TulipaEnergyModel.jl as the reference.}
 \end{frame}

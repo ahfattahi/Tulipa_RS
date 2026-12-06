@@ -91,7 +91,7 @@ class GurobiBenchmarkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, \
                 patch.object(benchmark.subprocess, "run", return_value=completed), \
                 self.assertRaisesRegex(RuntimeError, "optimal"):
-            benchmark.run(["rust"], "rust-parallel", "EU-400rd", 1, Path(folder), {}, gurobi=True)
+            benchmark.run(["rust"], "rust-parallel", "EU-small-15x2rd", 1, Path(folder), {}, gurobi=True)
 
 
 class RepDayFactorTests(unittest.TestCase):
@@ -144,25 +144,28 @@ class RepDayFactorTests(unittest.TestCase):
 
 
 class SlideDataTests(unittest.TestCase):
-    def test_latest_stacks_and_ram_use_all_measured_variants(self):
-        groups = slides.read_groups()
-        self.assertEqual(set(groups), {"Small", "Big", "Huge"})
-        self.assertEqual(groups["Huge"]["counts"][:3], [12_943_640, 0, 13_905_160])
-        for group in groups.values():
-            self.assertEqual(set(group["implementations"]), {"rust", "rust-parallel", "julia"})
+    def test_multiyear_cases_build_identical_models_without_solving(self):
+        sizes = []
+        for label, case, rep_days, folder in slides.CASES:
+            self.assertLessEqual(rep_days, 365)
+            group = slides.read_case(folder, case)
+            self.assertEqual(set(group["implementations"]), {"julia", "rust", "rust-parallel"})
             for data in group["implementations"].values():
-                self.assertAlmostEqual(sum(data["stages"].values()), data["wall"], places=9)
-                self.assertGreaterEqual(data["final_gb"], data["build_gb"])
-                diagnostics = data["stages"]["Audit"] + data["stages"]["Gurobi load"]
-                self.assertAlmostEqual(data["run"], data["wall"] - diagnostics, places=9)
-            self.assertGreater(group["implementations"]["julia"]["stages"]["JIT"], 0)
-            self.assertGreater(group["implementations"]["rust"]["stages"]["Gurobi load"], 0)
-            self.assertEqual(group["implementations"]["rust-parallel"]["stages"]["Gurobi load"], 0)
+                self.assertAlmostEqual(sum(data["groups"].values()), data["run"], delta=1e-6 * data["run"])
+            self.assertGreater(group["implementations"]["julia"]["groups"]["JIT compilation"], 0)
+            sizes.append(group["counts"][0])
+        self.assertEqual(sizes, sorted(sizes))
 
-    def test_duplicate_stage_grouping_is_rejected(self):
-        with patch.dict(slides.STAGE_GROUPS, {"Duplicate": ["load"]}):
-            with self.assertRaisesRegex(ValueError, "exactly once"):
-                slides.read_groups()
+    def test_gurobi_case_is_optimal_and_matches(self):
+        gurobi = slides.read_gurobi()
+        self.assertLess(gurobi["objective_spread"], 1e-4)
+        self.assertGreater(gurobi["implementations"]["julia"]["groups"]["Gurobi solve"], 0)
+
+    def test_incomplete_stage_grouping_is_rejected(self):
+        label, case, _, folder = slides.CASES[0]
+        with patch.object(slides, "ALL_STAGES", slides.ALL_STAGES - {"load"}):
+            with self.assertRaisesRegex(RuntimeError, "every measured stage"):
+                slides.read_case(folder, case)
 
 
 if __name__ == "__main__":
