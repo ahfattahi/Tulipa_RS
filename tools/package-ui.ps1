@@ -10,7 +10,10 @@ $dist = Join-Path $root 'target\dist\TulipaUI'
 
 if (-not $NoBuild) {
     Push-Location $root
-    try { cargo build --release -p tulipa-ui } finally { Pop-Location }
+    # Cargo reports progress on stderr, which Windows PowerShell turns into errors under 'Stop'.
+    $ErrorActionPreference = 'Continue'
+    try { cargo build --release -p tulipa-ui } finally { Pop-Location; $ErrorActionPreference = 'Stop' }
+    if ($LASTEXITCODE -ne 0) { throw "cargo build failed with exit code $LASTEXITCODE" }
 }
 
 $files = @('tulipa-ui.exe', 'WebView2Loader.dll', 'libc++.dll', 'libunwind.dll')
