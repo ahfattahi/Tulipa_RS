@@ -2,13 +2,6 @@
 //!
 //! Usage: benchmark <input folder> [--repeat N] [--solve-highs] [--gurobi-load]
 //!                  [--threads N] [--duckdb-threads N] [--sample-stacks <output file>]
-//!                  [--solve-gurobi <output folder>] [--gurobi-threads N]
-//!                  [--gurobi-log <log file>]
-//!
-//! `--solve-gurobi` solves the LP with Gurobi barrier (Method=2, Crossover=0,
-//! Threads=`--gurobi-threads`, default 8), saves primal values, the objective
-//! breakdown and duals into DuckDB, and exports the solution CSV files to the
-//! output folder. Every stage is timed separately.
 //!
 //! `--threads` sets the build threads (default: the smaller of 8 and 80% of the
 //! available threads; 1 builds serially). `--duckdb-threads` overrides the
@@ -327,22 +320,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     let solve_highs = args.iter().any(|a| a == "--solve-highs");
     let gurobi_load = args.iter().any(|a| a == "--gurobi-load");
-    let value_of = |flag: &str| -> Result<Option<String>, Box<dyn Error>> {
-        match args.iter().position(|a| a == flag) {
-            Some(i) => Ok(Some(
-                args.get(i + 1)
-                    .ok_or_else(|| format!("{flag} needs a value"))?
-                    .clone(),
-            )),
-            None => Ok(None),
-        }
-    };
-    let solve_gurobi = value_of("--solve-gurobi")?;
-    let gurobi_threads: i64 = value_of("--gurobi-threads")?
-        .map(|v| v.parse())
-        .transpose()?
-        .unwrap_or(8);
-    let gurobi_log = value_of("--gurobi-log")?;
     let sample_stacks = match args.iter().position(|a| a == "--sample-stacks") {
         Some(i) => Some(
             args.get(i + 1)
@@ -407,7 +384,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .expect("repeat is at least 1")
         .0
         .query_row("SELECT current_setting('threads')", [], |row| row.get(0))?;
-    let (connection, compiled) = compiled.expect("repeat is at least 1");
+    let (_connection, compiled) = compiled.expect("repeat is at least 1");
     let model = &compiled.model;
     let integers = model
         .variables
@@ -440,53 +417,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         "peak_memory_bytes_after_build": peak_memory_bytes(),
     });
 
-    if let Some(output) = solve_gurobi.as_ref() {
-        use tulipa_energy_model::io::export_solution_to_csv_files;
-        use tulipa_energy_model::solve_model::gurobi::GurobiSolver;
-        use tulipa_energy_model::solve_model::save_solution;
-        let mut parameters = toml::Table::new();
-        parameters.insert("Method".into(), toml::Value::Integer(2));
-        parameters.insert("Crossover".into(), toml::Value::Integer(0));
-        parameters.insert("Threads".into(), toml::Value::Integer(gurobi_threads));
-        parameters.insert("LogToConsole".into(), toml::Value::Integer(0));
-        if let Some(log) = gurobi_log.as_ref() {
-            if let Some(parent) = std::path::Path::new(log).parent() {
-                std::fs::create_dir_all(parent)?;
-            }
-            parameters.insert("LogFile".into(), toml::Value::String(log.clone()));
-        }
-        let solver = GurobiSolver { parameters };
-        let (solved, timings) = solver.solve_with_timings(model)?;
-        let memory_after_solve = peak_memory_bytes();
-        let solution = solved
-            .solution
-            .as_ref()
-            .ok_or_else(|| format!("Gurobi returned no solution: {}", solved.solver_status))?;
-        let start = Instant::now();
-        save_solution(&connection, &compiled, solution, true)?;
-        let save_seconds = start.elapsed().as_secs_f64();
-        let start = Instant::now();
-        std::fs::create_dir_all(output)?;
-        export_solution_to_csv_files(&connection, output)?;
-        let export_seconds = start.elapsed().as_secs_f64();
-        result["gurobi_solve"] = json!({
-            "threads": gurobi_threads,
-            "method": "barrier",
-            "crossover": 0,
-            "status": solved.solver_status,
-            "objective": solution.objective,
-            "barrier_iterations": timings.barrier_iterations,
-            "environment_seconds": timings.environment,
-            "load_seconds": timings.load,
-            "optimize_seconds": timings.optimize,
-            "extract_seconds": timings.extract,
-            "save_solution_seconds": save_seconds,
-            "export_seconds": export_seconds,
-            "peak_memory_bytes_after_solve": memory_after_solve,
-        });
-    }
-
     if gurobi_load {
+        #[cfg(feature = "gurobi-solver")]
         {
             use tulipa_energy_model::solve_model::gurobi::GurobiSolver;
             let mut parameters = toml::Table::new();
@@ -507,6 +439,10 @@ fn main() -> Result<(), Box<dyn Error>> {
                     json!({ "ok": false, "seconds": seconds, "error": error.to_string() })
                 }
             };
+        }
+        #[cfg(not(feature = "gurobi-solver"))]
+        {
+            result["gurobi_load"] = json!({ "ok": false, "error": "built without gurobi-solver" });
         }
     }
 
