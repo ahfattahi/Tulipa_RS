@@ -3769,6 +3769,7 @@ dependencies = [
  "rfd",
  "serde_json",
  "tao",
+ "toml 0.8.23",
  "tulipa-clustering",
  "tulipa-energy-model",
  "wry",

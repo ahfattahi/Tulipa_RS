@@ -55,6 +55,27 @@ compilation and saving. Upstream objective breakdowns are raw expressions, not
 risk-weighted contributions; use `ObjectiveComponent.weight` to reconstruct the
 total when CVaR is active.
 
+## Workspace layout
+
+The repository is a Cargo workspace. Each part can be built and tested on its own:
+
+| Path | Crate | Purpose |
+| --- | --- | --- |
+| `.` | `tulipa-energy-model` | The model: input loading, compilation, solving and result tables (this README). |
+| [`crates/tulipa-clustering`](crates/tulipa-clustering/README.md) | `tulipa-clustering` | Port of TulipaClustering.jl: representative periods (k-medoids, k-means, hulls) and weight fitting. |
+| [`crates/tulipa-ui`](crates/tulipa-ui/README.md) | `tulipa-ui` | Native Windows desktop app for choosing inputs, a solver, solve settings and the output folder, then running and reviewing models. |
+
+## Desktop app
+
+```powershell
+cargo run --release -p tulipa-ui
+```
+
+`tulipa-ui` opens a native window (WebView2), so no command prompt is needed.
+It finds HiGHS (bundled) and installed Gurobi, CPLEX and Xpress libraries.
+See [crates/tulipa-ui/README.md](crates/tulipa-ui/README.md) for the
+features, solver detection and how to share the app with users who do not have Rust.
+
 ## Running
 
 ```powershell

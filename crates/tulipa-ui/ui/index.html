@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tulipa Energy Model</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="brand-logo" src="assets/tulipa-logo.png" alt="Tulipa Energy Model">
+    <div class="brand-copy">
+      <p class="eyebrow">Energy system modelling</p>
+      <h1>Tulipa Energy Model</h1>
+    </div>
+    <div class="topbar-meta">
+      <span id="connectionBadge" class="status-badge loading"><i></i>Connecting</span>
+    </div>
+  </header>
+
+  <div id="fileLaunchNotice" class="file-launch-notice" hidden>
+    <strong>This page must be opened from the Tulipa application.</strong>
+    Start <code>tulipa-ui.exe</code>.
+  </div>
+
+  <nav class="section-nav" aria-label="Workspaces">
+    <button class="section-button active" type="button" data-workspace="main">Main run</button>
+    <button class="section-button" type="button" data-workspace="scenario">Scenario Space</button>
+    <button class="section-button" type="button" data-workspace="about">About</button>
+  </nav>
+  <nav class="primary-tabs" aria-label="Workspace views">
+    <button class="primary-tab active" type="button" data-workspace="main" data-panel="setup">Setup</button>
+    <button class="primary-tab" type="button" data-workspace="main" data-panel="progress">Progress</button>
+    <button class="primary-tab" type="button" data-workspace="main" data-panel="scenario-review">Scenario review</button>
+    <button class="primary-tab" type="button" data-workspace="main" data-panel="results">Results</button>
+    <button class="primary-tab" type="button" data-workspace="scenario" data-panel="scenario-setup" hidden>Configure</button>
+    <button class="primary-tab" type="button" data-workspace="scenario" data-panel="scenario-progress" hidden>Progress</button>
+    <button class="primary-tab" type="button" data-workspace="scenario" data-panel="scenario-results" hidden>Results</button>
+    <button class="primary-tab" type="button" data-workspace="about" data-panel="about" hidden>Overview</button>
+    <button class="primary-tab" type="button" data-workspace="about" data-panel="about-main" hidden>Main run</button>
+    <button class="primary-tab" type="button" data-workspace="about" data-panel="about-scenario" hidden>Scenario Space</button>
+  </nav>
+
+  <main id="panel-setup" class="primary-panel active setup-shell">
+    <aside class="launch-sidebar">
+      <section class="panel launch-card">
+        <p class="eyebrow">Tulipa solve</p>
+        <h2 id="setupHeadline">Ready to configure</h2>
+        <button id="runModelButton" class="primary-button large" type="button"><i data-lucide="play"></i>Run model</button>
+        <p id="runHint" class="subtle">The solve runs in a separate background process.</p>
+        <dl class="summary-list">
+          <div><dt>Solver</dt><dd id="setupSolverSummary">-</dd></div>
+          <div><dt>Temporal</dt><dd id="setupTemporalSummary">Representative periods</dd></div>
+          <div><dt>Years</dt><dd id="setupYearsSummary">-</dd></div>
+          <div><dt>Output</dt><dd>DuckDB</dd></div>
+        </dl>
+      </section>
+    </aside>
+    <section class="setup-content">
+      <div class="setup-grid">
+        <div class="setup-column">
+        <section class="panel compact-panel input-panel">
+          <div class="panel-head"><div><p class="eyebrow">Input</p><h3>Scenario dataset</h3></div></div>
+          <label class="form-field"><span>Input data</span><select id="datasetSelect"></select></label>
+          <div class="folder-actions">
+            <button id="addDatasetButton" class="secondary-button" type="button"><i data-lucide="folder-plus"></i>Add input folder…</button>
+            <button id="openDatasetButton" class="secondary-button" type="button"><i data-lucide="folder-open"></i>Open</button>
+            <button id="removeDatasetButton" class="secondary-button" type="button" hidden><i data-lucide="x"></i>Remove</button>
+          </div>
+          <p id="datasetDetails" class="subtle">Loading available datasets.</p>
+          <label class="form-field"><span>Output name</span><input id="outputName" type="text" value="tulipa-ui-run" pattern="[-A-Za-z0-9_.]+"></label>
+          <div class="form-field"><span>Output folder</span><div class="folder-path"><code id="runsDirPath">-</code><button id="changeRunsDirButton" class="secondary-button" type="button">Change…</button><button id="openRunsDirButton" class="secondary-button" type="button"><i data-lucide="folder-open"></i></button></div></div>
+        </section>
+        <section class="panel compact-panel temporal-panel">
+          <div class="panel-head"><div><p class="eyebrow">Temporal</p><h3>Resolution and solve periods</h3></div></div>
+          <fieldset class="temporal-mode-field"><legend>Temporal resolution</legend><div class="segmented-control">
+            <label><input type="radio" name="temporalMode" value="clustered" checked><span>Representative periods</span></label>
+            <label><input type="radio" name="temporalMode" value="full_hourly"><span>Full hourly</span></label>
+            <label><input type="radio" name="temporalMode" value="input"><span>Input-defined</span></label>
+          </div></fieldset>
+          <fieldset class="solve-period-field"><legend>Investment periods / milestone years to solve</legend><p id="periodSelectionHint" class="subtle">Available periods are read from the selected dataset.</p><div id="yearChoices" class="year-choice-grid"></div><div class="period-actions"><button id="selectAllYears" class="secondary-button" type="button">Select all</button><button id="clearYears" class="secondary-button" type="button">Clear</button></div></fieldset>
+          <div id="clusteringControls" class="clustering-options">
+            <label class="form-field"><span>Number of representative periods (days)</span><div class="range-pair"><input id="representativePeriods" type="range" min="2" max="60" value="10"><input id="representativePeriodsNumber" type="number" min="2" max="365" value="10"></div></label>
+            <label class="form-field"><span>Clustering method</span><select id="clusteringMethod"><option value="k_medoids">K-medoids</option><option value="k_means">K-means</option></select></label>
+            <label class="form-field"><span>Distance metric</span><select id="clusteringDistance"><option value="euclidean">Euclidean</option><option value="cosine">Cosine</option></select></label>
+            <label class="form-field"><span>Forced extreme periods</span><input id="extremePeriods" type="number" min="0" max="5" value="5"></label>
+          </div>
+          <label class="toggle-field" hidden><span>Use native representative-period storage</span><input id="useNativeRepStorage" type="checkbox"><span class="toggle-track"></span></label>
+        </section>
+        </div>
+        <div class="setup-column">
+        <section class="panel compact-panel">
+          <div class="panel-head"><div><p class="eyebrow">Compute</p><h3>Solver settings</h3></div></div>
+          <label class="form-field"><span>Solver</span><select id="solverSelect"></select></label>
+          <label class="form-field"><span>Solve method</span><select id="solveMethod"></select></label>
+          <label class="form-field"><span>CPU threads</span><div class="range-pair"><input id="threads" type="range" min="1" max="32" value="8"><input id="threadsNumber" type="number" min="1" max="64" value="8"></div></label>
+          <label class="form-field"><span>Time limit (seconds, 0 = none)</span><input id="timeLimit" type="number" min="0" value="0"></label>
+          <details class="solver-advanced"><summary>Advanced solver settings</summary><div class="advanced-solver-grid">
+            <label class="form-field"><span>Feasibility tolerance</span><input id="feasibilityTol" type="number" step="any" value="1e-7"></label>
+            <label class="form-field"><span>Optimality tolerance</span><input id="optimalityTol" type="number" step="any" value="1e-7"></label>
+            <label class="form-field"><span>Barrier convergence</span><input id="barConvTol" type="number" step="any" value="1e-8"></label>
+            <label class="form-field"><span>Presolve</span><select id="presolve"><option value="-1" selected>Automatic</option><option value="0">Off</option><option value="1">Conservative</option><option value="2">Aggressive</option></select></label>
+            <label class="form-field gurobi-only"><span>Numeric focus</span><select id="numericFocus"><option value="0">Automatic</option><option value="1" selected>Moderate</option><option value="2">High</option><option value="3">Maximum</option></select></label>
+            <label class="form-field gurobi-only"><span>Scaling</span><select id="scaleFlag"><option value="-1" selected>Automatic</option><option value="0">Off</option><option value="1">Moderate</option><option value="2">Aggressive</option><option value="3">Geometric</option></select></label>
+            <label class="form-field gurobi-only"><span>Aggregation fill</span><input id="aggFill" type="number" min="0" value="10"></label>
+            <label class="form-field gurobi-only"><span>Bar homogeneous</span><select id="barHomogeneous"><option value="-1">Automatic</option><option value="0">Off</option><option value="1" selected>On</option></select></label>
+            <label class="form-field gurobi-only"><span>Dual reductions</span><select id="dualReductions"><option value="-1" selected>Automatic</option><option value="0">Off</option><option value="1">On</option></select></label>
+          </div></details>
+          <p id="solverDetails" class="subtle"></p>
+        </section>
+        <section class="panel compact-panel">
+          <div class="panel-head"><div><p class="eyebrow">Outputs</p><h3>What to save</h3></div></div>
+          <p class="subtle">Every run is saved as <code>results.duckdb</code> in its own folder inside the output folder.</p>
+          <label class="field-check"><input id="computeDuals" type="checkbox" checked><span>Compute dual values (prices)</span></label>
+          <label class="field-check"><input id="exportCsv" type="checkbox"><span>Also export results as CSV files</span></label>
+        </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main id="panel-progress" class="primary-panel progress-shell">
+    <section class="panel progress-panel">
+      <div class="panel-head"><div><p class="eyebrow">Live solve</p><h2 id="jobTitle">No run in progress</h2><p id="jobSubtitle" class="subtle">Start a run from Setup.</p></div><div class="progress-buttons"><button id="cancelRunButton" class="danger-button" type="button" hidden>Stop run</button><button id="openRunResultsButton" class="secondary-button" type="button" hidden>Open results</button><span id="jobBadge" class="status-badge neutral"><i></i>Idle</span></div></div>
+      <div id="jobOutcome" class="job-outcome" hidden><strong id="jobOutcomeStatus"></strong><span id="jobOutcomeObjective"></span></div>
+      <div id="stageLights" class="stage-lights"></div>
+      <div id="stageSteps" class="stage-steps"></div>
+      <pre id="jobLog" class="run-log">Waiting for a run.</pre>
+    </section>
+  </main>
+
+  <main id="panel-results" class="shell primary-panel">
+    <aside class="run-sidebar">
+      <div class="sidebar-heading">
+        <div><p class="eyebrow">Saved studies</p><h2>Output runs</h2></div>
+        <span id="runCount" class="count-badge">0</span>
+      </div>
+      <label class="search-field">
+        <span class="sr-only">Filter result runs</span>
+        <i data-lucide="search"></i>
+        <input id="runSearch" type="search" placeholder="Filter runs">
+      </label>
+      <div id="runList" class="run-list" aria-live="polite"><div class="loading-block">Scanning results</div></div>
+    </aside>
+
+    <section class="workspace">
+      <div class="workspace-head">
+        <div>
+          <p id="scenarioLabel" class="eyebrow">Select a run</p>
+          <h2 id="runTitle">Tulipa system results</h2>
+        </div>
+        <div class="workspace-actions">
+          <label class="name-mode-toggle"><span>Show IDs</span><input id="showIdsToggle" type="checkbox"></label>
+          <span id="runStatus" class="status-badge neutral"><i></i>No run loaded</span>
+          <span id="runMode" class="meta-chip">-</span>
+        </div>
+      </div>
+
+      <nav class="view-tabs" aria-label="Result views">
+        <button class="tab-button active" type="button" data-view="overview"><i data-lucide="chart-no-axes-combined"></i>Overview</button>
+        <button class="tab-button" type="button" data-view="dispatch"><i data-lucide="activity"></i>Dispatch</button>
+        <button class="tab-button" type="button" data-view="flexibility"><i data-lucide="waves"></i>Flexibility</button>
+        <button class="tab-button" type="button" data-view="network"><i data-lucide="network"></i>Regional network</button>
+        <button class="tab-button" type="button" data-view="balance"><i data-lucide="scale"></i>Activity balance</button>
+        <button class="tab-button" type="button" data-view="emissions"><i data-lucide="cloud"></i>Emissions</button>
+        <button class="tab-button" type="button" data-view="stats"><i data-lucide="cpu"></i>Stats for nerd</button>
+      </nav>
+
+      <section id="view-overview" class="view active">
+        <div id="resultOverviewLoading" class="result-overview-loading" hidden><div class="visualization-loader" role="status" aria-live="polite"><span class="visualization-spinner" aria-hidden="true"></span><span>Loading selected result</span></div></div>
+        <div id="metricGrid" class="metric-grid">
+          <article class="metric"><span>Objective</span><strong>-</strong><small>MEUR</small></article>
+          <article class="metric"><span>Solve time</span><strong>-</strong><small>seconds</small></article>
+          <article class="metric"><span>Variables</span><strong>-</strong><small>model size</small></article>
+          <article class="metric"><span>Representative days</span><strong>-</strong><small>temporal detail</small></article>
+        </div>
+        <div id="resultNotice" class="result-notice" hidden></div>
+        <div class="overview-grid">
+          <article class="panel cost-panel">
+            <div class="panel-head"><div><p class="eyebrow">Economics</p><h3>System cost composition</h3></div><span class="unit">MEUR</span></div>
+            <div id="costChart" class="chart empty">No run loaded</div>
+          </article>
+          <article class="panel solver-panel">
+            <div class="panel-head"><div><p class="eyebrow">Solve</p><h3>Barrier configuration</h3></div></div>
+            <dl id="solverFacts" class="fact-list"><div><dt>Status</dt><dd>-</dd></div></dl>
+          </article>
+          <article id="milestoneCostPanel" class="panel span-2" hidden>
+            <div class="panel-head"><div><p class="eyebrow">Multi-year pathway</p><h3>System cost by milestone year</h3></div><span class="unit">MEUR · discounted objective contribution</span></div>
+            <div id="milestoneCostChart" class="chart wide empty">No multi-year cost data</div>
+          </article>
+          <article class="panel investment-panel span-2">
+            <div class="panel-head"><div><p class="eyebrow">Build decisions</p><h3 id="investmentTitle">Largest investments</h3></div><span class="unit">asset-specific units</span></div>
+            <div id="investmentChart" class="chart wide empty">No investment results</div>
+          </article>
+          <article id="capacityPathwayPanel" class="panel span-2" hidden>
+            <div class="panel-head"><div><p class="eyebrow">Multi-year pathway</p><h3>Installed capacity pathway</h3></div><span class="unit">assets with the largest change · asset-specific units</span></div>
+            <div id="capacityPathwayChart" class="chart wide empty">No capacity pathway data</div>
+          </article>
+          <article class="panel indicator-panel span-2">
+            <div class="panel-head"><div><p class="eyebrow">Energy system</p><h3>Primary energy, final energy, and electrification</h3></div><span id="energyIndicatorMethod" class="unit">metadata-derived · PJ/year and %</span></div>
+            <div id="energyIndicatorChart" class="chart wide empty">No energy indicators</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-dispatch" class="view">
+        <article class="panel control-strip dispatch-controls">
+          <label><span>Energy hub</span><select id="hubSelect"></select></label>
+          <label><span>Milestone year</span><select id="dispatchYear"></select></label>
+          <label><span>Representative period</span><select id="repPeriod"></select></label>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">Operations</p><h3 id="dispatchTitle">Supply and demand</h3></div><span id="dispatchUnit" class="unit">hourly flow</span></div>
+          <div id="dispatchChart" class="chart dispatch-chart empty">Choose an energy hub</div>
+        </article>
+      </section>
+
+      <section id="view-network" class="view">
+        <article class="panel control-strip network-controls">
+          <label><span>Milestone year</span><select id="networkYear"></select></label>
+          <label><span>Commodity</span><select id="commoditySelect"><option>All</option><option selected>Electricity</option><option>Natural gas</option><option>Hydrogen</option><option>CO2</option></select></label>
+          <label><span>Map</span><select id="networkMapMode"><option value="dark" selected>Graphite (Esri)</option><option value="conceptual">Conceptual</option><option value="light">Light canvas (Esri)</option><option value="osm">OpenStreetMap</option><option value="satellite">Satellite (Esri)</option></select></label>
+          <label><span>View</span><select id="networkDimension"><option value="2d">2D network</option><option value="3d" selected>3D network</option></select></label>
+          <label id="network3dBarsField"><span>Bars indicate</span><select id="network3dBars"><option value="demand">Electricity demand</option><option value="potential">VRES potential</option><option value="capacity">VRES capacity</option><option value="production" selected>Renewable production</option></select></label>
+          <label class="network-overlay-toggle"><span>NL municipalities</span><input id="networkMunicipalities" type="checkbox" checked></label>
+          <button id="networkPlay" class="secondary-button" type="button"><i data-lucide="pause"></i>Pause flows</button>
+        </article>
+        <div class="network-grid">
+          <article class="panel map-panel">
+            <div class="panel-head"><div><p class="eyebrow">Spatial system</p><h3>Net interregional flows</h3></div><span id="networkSummary" class="unit">No data</span></div>
+            <div id="networkMap" class="network-map empty">Select a regional run</div>
+            <div class="network-legend" aria-label="Map legend">
+              <div class="network-legend-item"><span class="electricity"></span><b>Electricity</b></div>
+              <div class="network-legend-item"><span class="gas"></span><b>Natural gas</b></div>
+              <div class="network-legend-item"><span class="hydrogen"></span><b>Hydrogen</b></div>
+              <div class="network-legend-item"><span class="co2"></span><b>CO2</b></div>
+              <div class="network-legend-item"><span class="flow-size"></span><b>Width = net flow</b></div>
+              <div id="networkDemandLegendItem" class="network-legend-item" hidden><span class="demand-height"></span><b>Height = electricity demand</b></div>
+              <div id="networkSolarLegendItem" class="network-legend-item" hidden><span class="vres-solar"></span><b>Solar</b></div>
+              <div id="networkOnshoreLegendItem" class="network-legend-item" hidden><span class="vres-onshore"></span><b>Wind onshore</b></div>
+              <div id="networkOffshoreLegendItem" class="network-legend-item" hidden><span class="vres-offshore"></span><b>Wind offshore</b></div>
+            </div>
+          </article>
+          <article class="panel ranking-panel">
+            <div id="networkSelection" class="network-selection" aria-live="polite"></div>
+            <div class="panel-head"><div><p class="eyebrow">Corridors</p><h3>Largest net transfers</h3></div></div>
+            <div id="networkTable" class="data-table compact"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-flexibility" class="view">
+        <article class="panel control-strip flexibility-controls">
+          <label><span>Search</span><input id="flexSearch" type="search" placeholder="battery, EV, CHP…" autocomplete="off"></label>
+          <label><span>Flexibility technology</span><select id="flexTechnology"></select></label>
+          <label><span>Milestone year</span><select id="flexYear"></select></label>
+          <label><span>Area</span><select id="flexNode"></select></label>
+          <label><span>Visible period</span><select id="flexWindowDays"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option></select></label>
+          <span id="flexFamily" class="meta-chip">Select a solved run</span>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">Operational flexibility</p><h3 id="flexTitle">Technology response</h3></div><span id="flexUnit" class="unit">hourly flow</span></div>
+          <div id="flexChart" class="chart dispatch-chart empty">Choose a flexibility technology</div>
+        </article>
+      </section>
+
+      <section id="view-balance" class="view">
+        <article class="panel control-strip balance-controls"><label><span>Activity / carrier hub</span><select id="balanceActivity"></select></label><span id="balanceUnit" class="meta-chip">Annual weighted flow</span></article>
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">Activity balance</p><h3 id="balanceTitle">Incoming and outgoing flows</h3></div><span id="balanceChartUnit" class="unit">annual flow</span></div><div id="balanceChart" class="chart wide empty">Choose an activity</div></article>
+      </section>
+
+      <section id="view-emissions" class="view">
+        <article class="panel control-strip emissions-controls"><label><span>Group emissions by</span><select id="emissionsGroup"><option value="sector">Sector</option><option value="subsector">Subsector</option><option value="node">Node</option></select></label><label><span>Carbon journey year</span><select id="emissionsYear"></select></label><div id="emissionTotals" class="emission-totals"></div></article>
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">Carbon journey</p><h3>CO2 emitted, captured, used, and stored</h3></div><span id="emissionsFlowYear" class="unit">Latest milestone</span></div><div id="emissionsInfographic" class="carbon-infographic empty">No emissions data loaded</div></article>
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">CO2 accounting</p><h3>To air and air removal</h3></div><span id="emissionsUnit" class="unit">annual CO2</span></div><div id="emissionsChart" class="chart wide empty">No emissions data loaded</div></article>
+      </section>
+
+      <section id="view-stats" class="view">
+        <div id="solverMatrixGrid" class="metric-grid stats-matrix-grid"></div>
+        <div class="stats-grid">
+          <article class="panel span-2"><div class="panel-head"><div><p class="eyebrow">Runtime profile</p><h3>Where the run spent its time</h3></div><span id="solverTimingTotal" class="unit">No timing data</span></div><div id="solverTimingChart" class="chart wide empty">Choose a solved run</div><p id="solverTimingNote" class="subtle stats-note"></p></article>
+          <article class="panel"><div class="panel-head"><div><p class="eyebrow">Optimizer</p><h3>Solver settings</h3></div></div><div id="solverSettingsTable" class="data-table stats-settings"></div></article>
+          <article class="panel"><div class="panel-head"><div><p class="eyebrow">Barrier diagnostics</p><h3>Numerical work</h3></div></div><dl id="solverStatsFacts" class="fact-list"><div><dt>Status</dt><dd>-</dd></div></dl></article>
+          <article class="panel span-2"><div class="panel-head"><div><p class="eyebrow">Raw optimizer output</p><h3>Solver log</h3></div><button id="solverLogButton" class="secondary-button" type="button"><i data-lucide="terminal"></i>Show solver log</button></div><p id="solverLogHint" class="subtle">The complete log is loaded only when requested.</p><pre id="solverLog" class="solver-log" hidden></pre></article>
+        </div>
+      </section>
+
+    </section>
+  </main>
+
+  <main id="panel-scenario-review" class="primary-panel review-workspace">
+    <aside class="review-sidebar">
+      <div class="sidebar-heading"><div><p class="eyebrow">Input scenarios</p><h2>Scenario review</h2></div><span id="reviewScenarioCount" class="count-badge">0</span></div>
+      <div id="reviewScenarioList" class="review-scenario-list" aria-label="Scenario datasets"></div>
+      <select id="reviewDataset" hidden aria-hidden="true"></select>
+    </aside>
+    <section class="review-main">
+      <section class="panel review-source-bar">
+        <div><p class="eyebrow">Selected input database</p><h2 id="reviewScenarioTitle">Scenario review</h2><p id="reviewScenarioDescription" class="subtle"></p></div>
+        <div class="review-source-actions"><label class="name-mode-toggle"><span>Show IDs</span><input id="reviewShowIdsToggle" type="checkbox"></label><span id="reviewScope" class="meta-chip">Loading input</span></div>
+      </section>
+    <nav class="view-tabs review-tabs" aria-label="Scenario review sheets">
+      <button class="tab-button active" type="button" data-review-view="summary"><i data-lucide="layout-dashboard"></i>Summary</button>
+      <button class="tab-button" type="button" data-review-view="system-map"><i data-lucide="workflow"></i>System map</button>
+      <button class="tab-button" type="button" data-review-view="technologies"><i data-lucide="coins"></i>Technologies & costs</button>
+      <button class="tab-button" type="button" data-review-view="stoichiometry"><i data-lucide="git-branch"></i>Stoichiometry</button>
+      <button class="tab-button" type="button" data-review-view="policies"><i data-lucide="shield-check"></i>Policies & resources</button>
+      <button class="tab-button" type="button" data-review-view="regional"><i data-lucide="map"></i>Regional inventory</button>
+    </nav>
+    <section id="review-view-summary" class="review-view active">
+      <div id="reviewMetrics" class="metric-grid"></div>
+      <div class="review-grid">
+        <div class="review-summary-charts">
+          <article class="panel"><div class="panel-head"><div><p class="eyebrow">Input composition</p><h3>Assets by type</h3></div></div><div id="assetTypeChart" class="chart"></div></article>
+          <article class="panel"><div class="panel-head"><div><p class="eyebrow">Carrier graph</p><h3>Energy flows by carrier</h3></div></div><div id="carrierChart" class="chart"></div></article>
+          <article class="panel"><div class="panel-head"><div><p class="eyebrow">Sector coverage</p><h3>Technologies by sector</h3></div></div><div id="sectorChart" class="chart"></div></article>
+        </div>
+        <article class="panel dependency-panel"><div class="panel-head"><div><p class="eyebrow">Technology dependencies</p><h3>What enters and leaves an asset</h3></div><div class="topology-actions"><label class="form-field inline-field"><span>Asset</span><select id="reviewAsset"></select></label><button id="downloadAssetGraph" class="icon-button" type="button" title="Download topology data (CSV)" aria-label="Download topology data (CSV)"><i data-lucide="download"></i></button></div></div><div id="assetGraphSummary" class="dependency-summary"></div><div id="assetGraph" class="asset-graph empty">Choose an asset</div></article>
+      </div>
+    </section>
+    <section id="review-view-system-map" class="review-view">
+      <div class="system-map-shell">
+        <div class="system-map-toolbar">
+          <label><span>Node</span><select id="systemMapRegion"><option value="">All nodes</option></select></label>
+          <label><span>Sector</span><select id="systemMapSector"><option value="">All sectors</option></select></label>
+          <label><span>Carrier</span><select id="systemMapCarrier"><option value="">All carriers</option></select></label>
+          <div class="system-map-search"><label><span>Find component</span><input id="systemMapSearch" type="search" placeholder="Name or ID" autocomplete="off"></label><div id="systemMapSearchResults" class="system-map-search-results" hidden></div></div>
+        </div>
+        <div class="system-map-heading"><h3>Energy system</h3><span id="systemMapStatus" role="status"></span><span class="system-map-key"><i></i>Sector groups</span></div>
+        <div class="system-map-viewport">
+          <div id="systemMapCanvas" class="system-map-canvas" tabindex="0" role="region" aria-label="Energy system component and flow map"></div>
+          <p id="systemMapEmpty" class="system-map-empty">Loading system map...</p>
+          <div class="system-map-controls" aria-label="Map controls">
+            <button id="systemMapZoomIn" class="icon-button" type="button" title="Zoom in" aria-label="Zoom in"><i data-lucide="plus"></i></button>
+            <output id="systemMapZoomLevel" aria-label="Zoom level">100%</output>
+            <button id="systemMapZoomOut" class="icon-button" type="button" title="Zoom out" aria-label="Zoom out"><i data-lucide="minus"></i></button>
+            <button id="systemMapFit" class="icon-button" type="button" title="Fit whole system" aria-label="Fit whole system"><i data-lucide="scan"></i></button>
+            <button id="systemMapExpand" class="icon-button" type="button" title="Expand map" aria-label="Expand map" aria-pressed="false"><i data-lucide="maximize"></i></button>
+          </div>
+        </div>
+        <dialog id="systemMapDetails" class="system-map-dialog" aria-labelledby="systemMapDetailTitle">
+          <header><div><p id="systemMapDetailKind" class="eyebrow"></p><h3 id="systemMapDetailTitle"></h3></div><button id="systemMapClose" class="icon-button" type="button" title="Close details" aria-label="Close details"><i data-lucide="x"></i></button></header>
+          <div id="systemMapDetailBody"></div>
+        </dialog>
+      </div>
+    </section>
+    <section id="review-view-technologies" class="review-view">
+      <article class="panel technology-cost-panel">
+        <div class="panel-head"><div><p class="eyebrow">Technology assumptions</p><h3>Investment, fixed, and variable costs</h3></div><div class="technology-cost-filters"><label class="form-field inline-field"><span>Sector</span><select id="reviewTechnologySector"><option value="">All sectors</option></select></label><label class="form-field inline-field"><span>Filter</span><input id="reviewTechnologySearch" type="search" placeholder="Technology or subsector"></label></div></div>
+        <div class="cost-unit-key" aria-label="Cost unit definitions"><div><span>CAPEX</span><strong>M€ / capacity unit</strong><small>One-time investment</small></div><div><span>FOM</span><strong>M€ / capacity unit / year</strong><small>Annual fixed O&amp;M</small></div><div><span>VOM</span><strong>M€ / activity unit</strong><small>Variable O&amp;M per output</small></div></div>
+        <div id="technologyCostLegend" class="technology-sector-legend"></div>
+        <div class="technology-cost-grid"><section><h4>CAPEX</h4><div id="technologyCapexChart" class="chart empty">Choose a dataset</div></section><section><h4>Fixed O&amp;M</h4><div id="technologyFomChart" class="chart empty">Choose a dataset</div></section><section><h4>Variable O&amp;M</h4><div id="technologyVomChart" class="chart empty">Choose a dataset</div></section></div>
+        <div id="reviewTechnologyTable" class="data-table technology-cost-table"></div>
+      </article>
+    </section>
+    <section id="review-view-stoichiometry" class="review-view">
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">Conversion structure</p><h3 id="stoichiometryTitle">Technology inputs and outputs</h3></div><button id="reviewStoichiometryBack" class="tab-button" type="button" hidden><i data-lucide="undo-2"></i>Back to technology</button></div><label class="form-field stoichiometry-selector"><span>Technology</span><select id="reviewStoichiometryTechnology"></select></label><div id="stoichiometryLegend" class="stoichiometry-legend"><span class="input"><i></i>Input to technology</span><span class="output"><i></i>Output from technology</span><span class="subtle">Numbers beside a flow are its balance coefficient · select any box or linked table cell to open that asset</span></div><div id="stoichiometrySummary" class="dependency-summary"></div><div id="stoichiometryDiagram" class="asset-graph empty">Choose a technology</div><div id="stoichiometryTable" class="data-table stoichiometry-table"></div></article>
+    </section>
+    <section id="review-view-policies" class="review-view">
+      <div id="reviewPolicyMetrics" class="metric-grid"></div>
+      <div class="review-policy-grid"><article class="panel"><div class="panel-head"><div><p class="eyebrow">Policy</p><h3>Annual targets</h3></div></div><div id="annualTargetsTable" class="data-table"></div></article><article class="panel"><div class="panel-head"><div><p class="eyebrow">Availability</p><h3>Resource ceilings</h3></div></div><div id="resourceCeilingsTable" class="data-table"></div></article><article class="panel"><div class="panel-head"><div><p class="eyebrow">Portfolio</p><h3>Investment groups</h3></div></div><div id="investmentGroupsTable" class="data-table"></div></article><article class="panel"><div class="panel-head"><div><p class="eyebrow">Regional policy</p><h3>Regional caps</h3></div></div><div id="regionalCapsTable" class="data-table"></div></article></div>
+    </section>
+    <section id="review-view-regional" class="review-view">
+      <article class="panel review-region-controls"><label><span>Region / node</span><select id="reviewRegion"></select></label><span id="reviewRegionSummary" class="meta-chip">No regional inventory</span></article>
+      <div class="review-region-grid"><article class="panel regional-map-panel"><div class="panel-head"><div><p class="eyebrow">Spatial inventory</p><h3>Assets and infrastructure by region</h3></div></div><div id="reviewRegionMap" class="network-map empty">No regional geography available</div><div id="reviewRegionMapLegend" class="regional-map-legend regional-map-legend-below" aria-label="Regional inventory map legend"></div></article><article class="panel regional-detail-panel"><div class="panel-head"><div><p class="eyebrow">Selected region</p><h3 id="reviewRegionTitle">Regional system</h3></div></div><div id="reviewRegionMetrics" class="regional-metrics"></div><section class="regional-detail-section"><h4>Sector composition</h4><div id="reviewRegionSectors" class="regional-sector-list"></div></section><section class="regional-detail-section"><h4>Connections and infrastructure</h4><div id="reviewRegionConnections" class="data-table compact"></div></section><section class="regional-detail-section"><h4>Technology and activity inventory</h4><div id="reviewRegionAssets" class="data-table compact"></div></section></article></div>
+    </section>
+    </section>
+  </main>
+
+  <main id="panel-scenario-setup" class="primary-panel scenario-workspace">
+    <aside class="scenario-sidebar">
+      <section class="panel launch-card"><p class="eyebrow">Scenario campaign</p><h2 id="scenarioHeadline">Ready to validate</h2><button id="runCampaignButton" class="primary-button large" type="button"><i data-lucide="flask-conical"></i>Run campaign</button><p id="scenarioHint" class="subtle">Validate the parameter space, then preview its sample matrix.</p><dl class="summary-list"><div><dt>Method</dt><dd id="scenarioMethodSummary">Latin hypercube</dd></div><div><dt>Evaluations</dt><dd id="scenarioSampleSummary">10</dd></div><div><dt>Workers</dt><dd id="scenarioWorkerSummary">1</dd></div></dl></section>
+      <section class="panel compact-panel"><div class="panel-head"><div><p class="eyebrow">Base run</p><h3>Scenario and solver</h3></div></div><label class="form-field"><span>Dataset</span><select id="scenarioDataset"></select></label><label class="form-field"><span>Solver</span><select id="scenarioSolver"></select></label><label class="form-field"><span>Solve method</span><select id="scenarioSolveMethod"></select></label><label class="form-field"><span>Total CPU threads</span><input id="scenarioThreads" type="number" min="1" value="16"></label></section>
+    </aside>
+    <section class="scenario-main">
+      <section class="panel parameter-space-panel"><div class="panel-head"><div><p class="eyebrow">Parameter Space</p><h2>Model parameters and ranges</h2></div><div class="parameter-actions"><button id="addParameterRow" class="secondary-button" type="button">Add row</button><button id="duplicateParameterRows" class="secondary-button" type="button">Duplicate</button><button id="removeParameterRows" class="danger-button" type="button">Remove</button><button id="saveParameterSpace" class="secondary-button" type="button">Save CSV</button><button id="loadParameterSpace" class="secondary-button" type="button">Load CSV</button><input id="loadParameterSpaceFile" type="file" accept=".csv,text/csv" hidden></div></div><div class="parameter-table-wrap"><table class="parameter-table"><thead><tr><th></th><th>Family</th><th>Parameter</th><th>Scope</th><th>Group by</th><th>Exact asset / flow / group</th><th>Years</th><th>Sample group</th><th>Operation</th><th>Min</th><th>Max</th><th>Step</th><th>Notes</th></tr></thead><tbody id="parameterTableBody"></tbody></table></div><div class="parameter-footer"><div><span id="parameterValidation" class="subtle">Not validated</span><strong id="sampleSizeDisplay" class="sample-size-display">-</strong></div><div><button id="validateScenario" class="secondary-button" type="button">Validate</button><button id="previewScenario" class="secondary-button" type="button">Preview sample</button></div></div><div id="scenarioPreview" class="data-table"></div></section>
+      <section class="panel"><div class="panel-head"><div><p class="eyebrow">Campaign Settings</p><h3>Sampling design</h3></div></div><div class="campaign-settings-grid"><label class="form-field"><span>Campaign name</span><input id="scenarioPrefix" type="text" value="scenario-space"></label><label class="form-field"><span>Sampling method</span><select id="scenarioSamplingMethod"><option value="lhs">Latin hypercube</option><option value="morris">Morris (20 trajectories)</option><option value="sobol">Sobol / Saltelli</option><option value="factorial">Factorial</option></select></label><label class="form-field" id="baseSamplesField"><span id="baseSamplesLabel">Samples</span><input id="scenarioVariants" type="number" min="1" max="100000" value="16"></label><label class="form-field"><span>Seed</span><input id="scenarioSeed" type="number" value="20260821"></label><label class="form-field"><span>Parallel workers</span><input id="scenarioWorkers" type="number" min="1" max="8" value="1"></label></div><p id="samplingHint" class="subtle campaign-note">LHS produces exactly N model runs.</p></section>
+    </section>
+  </main>
+  <main id="panel-scenario-progress" class="primary-panel scenario-workspace progress-workspace"><section class="panel campaign-progress-panel"><div class="panel-head"><div><p class="eyebrow">Scenario Space</p><h2 id="campaignTitle">No campaign running</h2><p id="campaignSubtitle" class="subtle">Configure a campaign first.</p></div><div class="progress-buttons"><button id="pauseCampaignButton" class="secondary-button" type="button" hidden>Pause</button><button id="resumeCampaignButton" class="secondary-button" type="button" hidden>Resume</button><button id="cancelCampaignButton" class="danger-button" type="button" hidden>Stop campaign</button><span id="campaignBadge" class="status-badge neutral"><i></i>Idle</span></div></div><div id="campaignMetrics" class="metric-grid campaign-metrics"></div><div id="campaignPhases" class="campaign-phases"></div><div class="campaign-meter"><span id="campaignMeterFill"></span></div><div id="campaignWorkers" class="worker-grid"></div><div id="campaignVariants" class="variant-list"></div><pre id="campaignLog" class="run-log">Waiting for a campaign.</pre><div id="campaignFailures" class="failure-list"></div></section></main>
+  <main id="panel-scenario-results" class="primary-panel scenario-workspace results-workspace">
+    <section class="panel campaign-results-panel"><div class="panel-head"><div><p class="eyebrow">Scenario outcomes</p><h2>Objective response</h2></div><label class="form-field inline-field"><span>Parameter group</span><select id="campaignParameter"></select></label></div><div id="campaignChart" class="chart wide empty">No campaign results</div></section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">Global sensitivity</p><h3>Which parameters drive the objective</h3></div><div class="sensitivity-actions"><label class="form-field inline-field"><span>Index</span><select id="sensitivityIndex"><option value="standardRegression">Standardised regression</option><option value="partialCorrelation">Partial correlation</option><option value="pearson">Pearson correlation</option><option value="standardRankRegression">Rank regression</option><option value="partialRankCorrelation">Partial rank correlation</option></select></label><button id="refreshSensitivity" class="secondary-button" type="button"><i data-lucide="refresh-cw"></i>Recompute</button></div></div><p id="sensitivityNote" class="subtle">Run a campaign to estimate sensitivity indices.</p><div id="sensitivityChart" class="chart wide empty">No sensitivity results</div></section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">Scenario discovery</p><h3>What characterises the most expensive outcomes</h3></div><span id="discoveryScope" class="meta-chip">No box</span></div><p class="subtle">Each bar shows the interval the parameter is confined to inside the worst-objective box, against its full sampled range. A short bar means the parameter separates that region.</p><div id="discoveryChart" class="chart wide empty">No scenario discovery results</div><div id="discoveryTable" class="data-table"></div></section>
+  </main>
+  <main id="panel-about" class="primary-panel about-shell">
+    <section class="about-intro"><p class="eyebrow">About</p><h2>Tulipa local workflow</h2><p>A local workspace for configuring Tulipa studies, following solves, exploring persisted results, and running sampled scenario campaigns.</p></section>
+    <section class="about-grid">
+      <article class="panel"><p class="eyebrow">Architecture</p><h3>Independent packages</h3><p>The interface is a native Rust desktop application (tao and wry, using the system WebView2) with a plain HTML, CSS, and JavaScript client embedded in the executable. Plotly renders charts, Lucide supplies icons, and DuckDB provides read-only result queries.</p></article>
+      <article class="panel"><p class="eyebrow">Model stack</p><h3>Native Tulipa workflow</h3><p>Runs use the Rust Tulipa crates: <code>tulipa-energy-model</code> builds and solves the model and <code>tulipa-clustering</code> selects representative periods. Gurobi, CPLEX and Xpress are detected on this computer at start-up; HiGHS is built in.</p></article>
+      <article class="panel"><p class="eyebrow">Storage</p><h3>Inputs and outputs</h3><p>Scenario inputs remain CSV datasets under <strong>data/tulipa</strong>. Every completed solve writes an isolated output folder and a DuckDB result database under <strong>runs</strong>.</p></article>
+      <article class="panel"><p class="eyebrow">Contact</p><h3>Questions and feedback</h3><p>Contact <a href="mailto:amir.fattahi@tno.nl">amir.fattahi@tno.nl</a> for workflow, model-conversion, or interface questions.</p></article>
+    </section>
+    <section class="panel about-navigation"><p class="eyebrow">Navigation</p><h3>Three levels of navigation</h3><p>Use the top workspace pills to move between Main run, Scenario Space, and About. The rectangular tabs below them select a workflow stage. In Results, the third row selects a specific analysis view.</p></section>
+  </main>
+
+  <main id="panel-about-main" class="primary-panel about-shell">
+    <section class="about-intro"><p class="eyebrow">About · Main run</p><h2>Configure, solve, and inspect one study</h2><p>The Main run workspace follows a single Tulipa solve from input selection through persisted output analysis.</p></section>
+    <section class="about-steps">
+      <article class="panel"><span>01</span><div><h3>Setup</h3><p>Select a Tulipa input dataset, milestone years, temporal resolution, clustering method, solver algorithm, CPU allocation, tolerances, and any non-native compatibility adapters.</p></div></article>
+      <article class="panel"><span>02</span><div><h3>Progress</h3><p>Follow data loading, clustering, model construction, optimization, and solution writing. Logs and phase indicators update while the background worker runs.</p></div></article>
+      <article class="panel"><span>03</span><div><h3>Results</h3><p>Select any saved output run. Overview summarizes cost and investment; Dispatch shows hub balances; Flexibility compares hourly baseline and optimized behavior, including regional and national total power load.</p></div></article>
+      <article class="panel"><span>04</span><div><h3>Spatial and system analysis</h3><p>Regional network animates interregional transfers. Activity balance and Emissions expose annual flows and CO2 accounting. The independent Scenario review tab inspects input composition, assumptions, and asset dependencies before or after solving.</p></div></article>
+    </section>
+  </main>
+
+  <main id="panel-about-scenario" class="primary-panel about-shell">
+    <section class="about-intro"><p class="eyebrow">About · Scenario Space</p><h2>Explore structured parameter uncertainty</h2><p>Scenario Space creates isolated model variants from the same Tulipa dataset and executes them as a monitored campaign.</p></section>
+    <section class="about-steps">
+      <article class="panel"><span>01</span><div><h3>Configure</h3><p>Add schema-discovered numeric parameters, narrow them by exact asset, flow, metadata group, and year, then define set or multiply ranges. Rows sharing a sample group form one sampled dimension.</p></div></article>
+      <article class="panel"><span>02</span><div><h3>Choose a design</h3><p>Use Latin hypercube, Morris, Sobol/Saltelli, or factorial sampling. The exact implied run count is shown before execution and is limited to 100,000 solves.</p></div></article>
+      <article class="panel"><span>03</span><div><h3>Progress</h3><p>Allocate workers and threads, then pause, resume, or stop the campaign while monitoring each variant and its runner log.</p></div></article>
+      <article class="panel"><span>04</span><div><h3>Results</h3><p>Compare objective values against sampled dimensions and inspect the complete parameter matrix and output-run identifiers for subsequent analysis.</p></div></article>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="vendor/plotly.min.js"></script>
+  <script src="vendor/lucide.min.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/maplibre-gl.js"></script>
+  <script src="network-map.js"></script>
+  <script src="vendor/cytoscape.min.js"></script>
+  <script src="system-map.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
