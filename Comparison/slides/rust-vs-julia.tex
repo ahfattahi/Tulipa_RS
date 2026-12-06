@@ -1,0 +1,22 @@
+% Build: python Comparison\scripts\build_slides.py
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{TNO}
+\setbeamerfont{frametitle}{size=\fontsize{12.5}{14.5}}
+\definecolor{StagePurple}{RGB}{126,61,165}
+\definecolor{StageGreen}{RGB}{42,130,75}
+\definecolor{StageGold}{RGB}{211,160,30}
+\definecolor{StageTeal}{RGB}{0,126,139}
+\definecolor{SaveGreen}{RGB}{0,140,60}
+\definecolor{StageRed}{RGB}{178,40,48}
+\title[Tulipa model comparison]{\fontsize{19}{23}\selectfont Tulipa\_RS\\vs TulipaEnergyModel.jl}
+\subtitle{Validated cold-process time and RAM\\Small / big / huge models}
+\author{Tulipa benchmark results}
+\institute{Matched DuckDB v1.4.4 comparison}
+\date{5 December 2026}
+\newcommand{\evidence}[1]{\par\vspace{1mm}{\fontsize{6.5}{7.5}\selectfont\color{TNOmuted}#1\par}}
+\begin{document}
+\tnotitleframe
+\input{slides/rust-vs-julia}
+\tnoclosingframe[Thank you]{Questions and discussion}
+\input{slides/rust-vs-julia-reserved}
+\end{document}

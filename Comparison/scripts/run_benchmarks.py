@@ -1,20 +1,33 @@
-"""Run one benchmark per fresh process, sequentially, and save chart-ready timings."""
+"""Run one benchmark per fresh process and save chart-ready timings.
+
+Runs are sequential by default. `--parallel N` runs up to N processes at once.
+`--gurobi` solves every case with Gurobi barrier (8 threads, no crossover),
+saves the solution, and exports the CSV files, timing each stage.
+"""
 import argparse
 import csv
 import hashlib
 import json
+import os
 import subprocess
+import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 STAGES = [
     "runtime_startup", "packages", "warmup", "jit_compilation", "load", "defaults",
     "optional_tables_and_scenarios", "validation", "partitions", "merged_tables",
     "lowest_resolution", "highest_resolution", "variable_indices", "constraint_indices",
-    "profiles_and_model_assembly", "audit", "gurobi_load", "solver", "other_process",
+    "profiles_and_model_assembly", "audit", "gurobi_environment", "gurobi_load", "solver",
+    "solution_retrieval_and_save", "export_solution", "other_process",
 ]
 PARALLEL_THREADS = 8
+GUROBI_THREADS = 8
 CASES = ["EU-small-30rp", "EU-big-x4", "EU-huge-x8"]
+GUROBI_CASES = ["EU-small-15x2rd", "EU-400rd", "EU-800rd"]
+# Barrier without crossover stops at a convergence tolerance, so objectives agree only approximately.
+OBJECTIVE_TOLERANCE = 1e-4
 
 
 def fingerprint(paths):
@@ -28,10 +41,10 @@ def fingerprint(paths):
     return digest.hexdigest()
 
 
-def run(command, implementation, case, sample, output, fingerprints):
+def run(command, implementation, case, sample, output, fingerprints, env=None, gurobi=False):
     launch_unix = time.time()
     start = time.perf_counter()
-    completed = subprocess.run(command, text=True, capture_output=True)
+    completed = subprocess.run(command, text=True, capture_output=True, env=env)
     elapsed = time.perf_counter() - start
     stem = f"{implementation}-{case}-{sample}"
     (output / f"{stem}.log").write_text(
@@ -74,6 +87,23 @@ def run(command, implementation, case, sample, output, fingerprints):
     stages["audit"] = result.get("audit_seconds", 0.0) - result.get("audit_compile_seconds", 0.0)
     stages["gurobi_load"] = result.get("gurobi_load", {}).get("seconds", 0.0)
     stages["solver"] = result.get("highs_solve", {}).get("seconds", 0.0)
+    if gurobi:
+        solve = result.get("gurobi_solve")
+        if not solve or solve["status"].lower() != "optimal":
+            raise RuntimeError(f"Gurobi did not return an optimal solution: {stem}")
+        compile_seconds = lambda name: solve.get(f"{name}_compile_seconds", 0.0)
+        stages["jit_compilation"] += sum(compile_seconds(name) for name in
+                                         ["load", "optimize", "save_solution", "export"])
+        if "gurobi_environment" not in phases:
+            stages["gurobi_environment"] = solve["environment_seconds"]
+        stages["gurobi_load"] = solve["load_seconds"] - compile_seconds("load")
+        stages["solver"] = solve["optimize_seconds"] - compile_seconds("optimize")
+        stages["solution_retrieval_and_save"] = (
+            solve.get("extract_seconds", 0.0) + solve["save_solution_seconds"]
+            - compile_seconds("save_solution"))
+        stages["export_solution"] = solve["export_seconds"] - compile_seconds("export")
+    # JIT compilation outside the named stages would otherwise be counted as "other".
+    stages["jit_compilation"] = max(stages["jit_compilation"], result.get("total_compile_seconds", 0.0))
     stages["other_process"] = elapsed - sum(stages.values())
     if min(stages.values()) < 0:
         raise RuntimeError(f"Timing accounting is negative: {stem}: {stages}")
@@ -101,7 +131,7 @@ def write_timings(results, output):
                                  result["mode"], stage, seconds])
 
 
-def validate_case(results, case):
+def validate_case(results, case, gurobi=False):
     selected = [result for result in results if result["case"] == case]
     counts = {(r["variables"], r["integer_variables"], r["constraints"], r["nonzeros"])
               for r in selected}
@@ -109,10 +139,17 @@ def validate_case(results, case):
         raise RuntimeError(f"Missing or differing model counts for {case}: {counts}")
     variables = selected[0]["variables"]
     constraints = selected[0]["constraints"]
-    if (case == "EU-small-30rp" and variables >= 1_000_000 or
+    if (case in ("EU-small-30rp", "EU-small-15x2rd") and variables >= 1_000_000 or
             case == "EU-big-x4" and variables <= 5_000_000 or
-            case == "EU-huge-x8" and (variables < 12_000_000 or constraints < 12_000_000)):
+            case == "EU-huge-x8" and (variables < 12_000_000 or constraints < 12_000_000) or
+            case == "EU-400rd" and variables <= 5_000_000 or
+            case == "EU-800rd" and (variables < 12_000_000 or constraints < 12_000_000)):
         raise RuntimeError(f"Required size threshold not met: {case}")
+    if gurobi:
+        objectives = [r["gurobi_solve"]["objective"] for r in selected]
+        spread = (max(objectives) - min(objectives)) / max(1.0, abs(min(objectives)))
+        if spread > OBJECTIVE_TOLERANCE:
+            raise RuntimeError(f"Gurobi objectives differ for {case}: {objectives}")
 
 
 def main():
@@ -123,12 +160,19 @@ def main():
     parser.add_argument("--cases", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--samples", type=int, default=1)
-    parser.add_argument("--case", action="append", choices=CASES,
-                        help="Run only the selected case(s); defaults to small and big.")
+    parser.add_argument("--case", action="append", choices=CASES + GUROBI_CASES,
+                        help="Run only the selected case(s); defaults to small and big, "
+                             "or all three Gurobi cases with --gurobi.")
+    parser.add_argument("--gurobi", action="store_true",
+                        help="Solve with Gurobi barrier and save/export the solution.")
+    parser.add_argument("--gurobi-home", type=Path,
+                        help="Gurobi installation for the Rust runs (use the one Gurobi.jl loads).")
+    parser.add_argument("--parallel", type=int, default=1,
+                        help="Number of benchmark processes to run at the same time.")
     args = parser.parse_args()
-    if args.samples < 1:
-        parser.error("--samples must be positive")
-    cases = list(dict.fromkeys(args.case or CASES[:2]))
+    if args.samples < 1 or args.parallel < 1:
+        parser.error("--samples and --parallel must be positive")
+    cases = list(dict.fromkeys(args.case or (GUROBI_CASES if args.gurobi else CASES[:2])))
     args.output.mkdir(parents=True, exist_ok=True)
     root = Path(__file__).resolve().parents[2]
     source_paths = [*root.joinpath("src").rglob("*.rs"),
@@ -136,10 +180,15 @@ def main():
                     Path(__file__).resolve(), Path(__file__).with_name("julia_benchmark.jl"),
                     Path(__file__).with_name("rust_benchmark.rs")]
     fingerprints = {"source_sha256": fingerprint(source_paths),
-                    "executable_sha256": fingerprint([args.rust.resolve()])}
-    results = []
+                    "executable_sha256": fingerprint([args.rust.resolve()]),
+                    "concurrent_processes": args.parallel}
+    rust_env = None
+    if args.gurobi_home:
+        rust_env = {**os.environ, "GUROBI_HOME": str(args.gurobi_home)}
+    implementations = ["rust-parallel", "julia"] if args.gurobi else ["rust", "rust-parallel", "julia"]
+    jobs = []
     for case in cases:
-        for implementation in ["rust", "rust-parallel", "julia"]:
+        for implementation in implementations:
             for sample in range(1, args.samples + 1):
                 if implementation == "rust":
                     command = [str(args.rust), str(args.cases / case), "--gurobi-load",
@@ -151,13 +200,35 @@ def main():
                     command = [str(args.julia), "--startup-file=no", "--threads=1", f"--project={args.project}",
                                str(Path(__file__).with_name("julia_benchmark.jl")),
                                str(args.cases / case)]
-                print(f"Running {implementation} {case} sample {sample}", flush=True)
-                results.append(run(command, implementation, case, sample, args.output, fingerprints))
-    if (fingerprint(source_paths) != fingerprints["source_sha256"] or
-            fingerprint([args.rust.resolve()]) != fingerprints["executable_sha256"]):
-        raise RuntimeError("Source or Rust executable changed during the benchmark; discard this cohort")
+                stem = f"{implementation}-{case}-{sample}"
+                if args.gurobi:
+                    command += ["--solve-gurobi", str(args.output / "solutions" / stem),
+                                "--gurobi-threads", str(GUROBI_THREADS),
+                                "--gurobi-log", str(args.output / "gurobi-logs" / f"{stem}.log")]
+                env = rust_env if implementation.startswith("rust") else None
+                jobs.append((command, implementation, case, sample, env))
+
+    def launch(job):
+        command, implementation, case, sample, env = job
+        print(f"Running {implementation} {case} sample {sample}", flush=True)
+        result = run(command, implementation, case, sample, args.output, fingerprints,
+                     env=env, gurobi=args.gurobi)
+        print(f"Finished {implementation} {case} sample {sample}: "
+              f"{result['wall_seconds']:.1f} s", flush=True)
+        return result
+
+    # Start the longest runs first so parallel batches finish together.
+    order = sorted(range(len(jobs)), key=lambda i: -cases.index(jobs[i][2]))
+    with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+        finished = dict(zip(order, pool.map(launch, [jobs[i] for i in order])))
+    results = [finished[i] for i in range(len(jobs))]
+    if fingerprint([args.rust.resolve()]) != fingerprints["executable_sha256"]:
+        raise RuntimeError("Rust executable changed during the benchmark; discard this cohort")
+    if fingerprint(source_paths) != fingerprints["source_sha256"]:
+        print("Warning: source files changed during the benchmark; the executable did not.",
+              file=sys.stderr)
     for case in cases:
-        validate_case(results, case)
+        validate_case(results, case, gurobi=args.gurobi)
     write_timings(results, args.output)
 
 

@@ -240,6 +240,83 @@ solver DLL search paths and a Gurobi license before running.
 
 Older results remain in [results](results) for traceability;
 [final-cold](results/final-cold) supplies the small/big data and
-[final-huge-cold](results/final-huge-cold) supplies the huge data. Earlier presentation
-scripts/charts use historical results and were not regenerated. The separate
-local TNO template checkout is excluded from the repository.
+[final-huge-cold](results/final-huge-cold) supplies the huge data.
+
+## Comparison presentation
+
+The updated [slide deck](rust-vs-julia.pdf) uses these latest cohorts. The main
+section shows model sizes (variables, constraints, nonzeros), a Rust 8-worker
+versus Julia headline table (times also in minutes for big/huge), per-size
+stacked stage charts with a definition of every legend group, RAM, a pros and
+cons slide, the conclusion and a thank-you slide. Reserved slides after the
+thank-you slide hold the measurement checks, method, the Rust 1 versus 8 worker
+comparison and all 19 stages. Main slides are in `slides/comparison.tex`;
+reserved slides are in `slides/reserved.tex`.
+
+Comparison bars use the end-to-end run time **excluding two benchmark-only
+checks**: the Gurobi load-only connectivity check (run only in the serial Rust
+samples) and Julia's post-build JuMP counting audit. Both remain in the raw
+data, appendix tables and `run_excluding_diagnostics` versus stage rows of the
+chart CSV. Every Julia sample is a new `julia.exe` process without warm-up; its
+measured JIT is about 18-19 s at every size, because compilation depends on the
+code paths exercised rather than model size.
+Small/big use medians of two samples; huge uses one observation, with its
+shared-machine caveat shown on the slide.
+
+Editable sources are in [slides](slides); the grouped numeric chart values are
+in [slide-chart-data.csv](results/slide-chart-data.csv). Regenerate with
+`python Comparison\scripts\build_slides.py` after installing LuaLaTeX and
+placing the existing TNO template (including its locally licensed fonts) in
+`TNO-Slide-Template`. The generator checks matched engine/thread settings,
+model counts, one-to-one stage grouping and wall-time accounting, and rejects
+LaTeX overflow/missing glyphs. It exports the PDF here and updates the original
+template-folder deck. The local TNO template checkout and its font files remain
+excluded from this repository.
+
+## End-to-end comparison with Gurobi
+
+A second deck, [rust-vs-julia-gurobi.pdf](rust-vs-julia-gurobi.pdf), repeats the
+comparison with the model solved by Gurobi. The model-building deck above is
+unchanged. Each run measures everything from process start to exit: startup and
+imports, JIT, CSV loading, validation, model building, creating the Gurobi
+environment and loading the model into it, barrier optimisation, reading back
+primal and dual values and saving them in DuckDB (`save_solution`), and CSV
+export of the solution.
+
+Settings: Gurobi 13.0.3 in both (Tulipa_RS loads the Gurobi.jl artifact via
+`GUROBI_HOME`), Method = barrier, Threads = 8, Crossover = 0; one DuckDB
+thread; Tulipa_RS uses 8 build workers. One fresh process per variant; the runs
+were executed in parallel (`--parallel`), so treat times as indicative.
+
+| Case | Variables / constraints / nonzeros | Tulipa_RS | Tulipa.jl | Speedup | Gurobi solve RS / jl | Peak RAM RS / jl |
+|---|---|---:|---:|---:|---:|---:|
+| Small, `EU-small-15x2rd` | 0.50M / 0.55M / 1.3M | 9.5 s | 75.5 s | 7.9x | 4 / 5 s | 1.0 / 3.7 GB |
+| Big, `EU-400rd` | 6.4M / 6.8M / 15.8M | 14.0 min | 37.5 min | 2.7x | 732 / 677 s | 11.9 / 29.8 GB |
+| Huge, `EU-800rd` | 12.8M / 13.6M / 31.5M | 24.4 min | 98.6 min | 4.0x | 1,186 / 1,283 s | 23.9 / 56.1 GB |
+
+Times exclude Julia's JuMP counting audit. All runs reach status optimal.
+Barrier without crossover stops at a convergence tolerance and the two
+implementations order rows differently, so objectives agree only approximately
+(relative difference at most 4.3e-5; the runner accepts up to 1e-4).
+
+Cases are built with `make_cases.py` from the 100-day EU case:
+
+- Big and huge: `--rep-day-factor 4` and `8`. Each new day is the hourly average
+  of a real day and a donor day; mapping weights are split, so the year keeps its
+  total weight. No copying of the energy system.
+- Small: `--select-rep-periods 15 --rep-day-factor 2`. Weighted k-medoids keeps
+  15 typical real days (other days are mapped to the closest kept day), then the
+  same blending is applied.
+
+Blending smooths extreme hours, so these three costs (5.43M, 5.26M, 4.60M) are
+comparable with each other but below the original 100-day EU case (11.8M). The
+earlier small case `EU-small-30rp` (first 30 days with modulo remapping) costs
+17.2M; its Gurobi results remain in `results/gurobi-cold` for traceability.
+
+Julia JIT now includes compilation outside the timed phases (`run_once` and
+top-level code); in the model-only cohorts part of it (about 6 s) was reported
+as "other". Results: [gurobi-cold](results/gurobi-cold) (big, huge) and
+[gurobi-small-15x2](results/gurobi-small-15x2) (small); chart values in
+[gurobi-chart-data.csv](results/gurobi-chart-data.csv). Solution files are
+written to the git-ignored `solutions` folders.
+

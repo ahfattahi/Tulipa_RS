@@ -1,0 +1,68 @@
+\section{Reserved slides}
+
+\begin{frame}{Measurement checks: Gurobi load, audit and Julia JIT}
+  \framesubtitle{Seconds | why Gurobi load appears only for Rust 1 worker, and why Julia JIT looks small}
+  \fontsize{8}{9.5}\selectfont
+  \begin{itemize}
+    \item \textbf{Gurobi load is not an error.} Only the Rust 1-worker run was asked to also pass the built model
+      to Gurobi (load only, no optimization) to verify the Gurobi connection. It is not Tulipa work, so it is
+      excluded from all comparison bars. Julia's \emph{audit} (counting rows and nonzeros through JuMP to
+      prove identical model size) is excluded for the same reason.
+    \item \textbf{Every Julia sample was a clean, new process.} The runner launched a new \texttt{julia.exe}
+      (\texttt{--startup-file=no}) per sample; no warm-up run; the process exited after one build.
+      Each run pays ${\sim}$0.2\,s runtime start and ${\sim}$2.8\,s package loading again.
+    \item \textbf{JIT is constant, not shrinking.} Compilation depends on the code paths, not data size:
+      ${\sim}$18--19\,s at every size. It only \emph{looks} small next to 800--2,900\,s of assembly.
+  \end{itemize}
+  \vspace{1mm}
+  {\small\renewcommand{\arraystretch}{1.15}\input{generated/diagnostics-table}}
+  \evidence{Kept between runs, as for any installed user: precompiled package images and the OS file cache.
+  All diagnostic stages remain in the appendix tables and CSV exports.}
+\end{frame}
+
+\begin{frame}{Method and interpretation}
+  \small
+  \begin{itemize}
+    \item Pinned upstream: \texttt{c5c1b11b}; Rust release build, Julia 1.10.11 (one thread).
+    \item Same DuckDB release (v1.4.4) in both, fixed at one DuckDB thread.
+    \item Fresh application process per sample; runtime startup, imports and JIT included.
+    \item Input validation enabled in both implementations.
+    \item Variable bounds, objective and sparse rows tested on 14 upstream datasets.
+    \item Matching huge-model counts alone is not a full coefficient comparison.
+    \item Nonunique solver solutions and physical database row order can differ.
+  \end{itemize}
+  \evidence{Hardware: Threadripper PRO 3995WX, 64 cores / 128 logical processors, 512 GB RAM, Windows 11.
+  Source: Comparison/results/final-cold and final-huge-cold. No new benchmark runs for this presentation.}
+\end{frame}
+
+\begin{frame}{Reserved: Rust 1 worker vs Rust 8 workers}
+  \framesubtitle{Run time excluding benchmark-only checks | build RAM}
+  \small\renewcommand{\arraystretch}{1.4}
+  \input{generated/workers-table}
+  \vspace{3mm}
+  \begin{itemize}
+    \item Workers parallelize constraint-family assembly; the result is byte-identical to 1 worker.
+    \item DuckDB preparation stays on one thread in both, which limits the overall gain.
+    \item Extra workers cost little RAM.
+  \end{itemize}
+  \evidence{Default Rust worker count = 80\% of logical processors, capped at 8.}
+\end{frame}
+
+\begin{frame}{Reserved: Rust 1 vs 8 workers, stage breakdown}
+  \framesubtitle{Big and huge models | seconds}
+  \centering\input{generated/workers-stages}
+  \par\raggedright
+  \input{generated/legend-notes}
+  \evidence{Gurobi loading (1-worker runs only) excluded; see \emph{Measurement checks}.}
+\end{frame}
+
+\begin{frame}{Reserved: RAM, construction peak versus whole-process peak}
+  \framesubtitle{Decimal GB | all three variants}
+  \small\renewcommand{\arraystretch}{1.1}
+  \input{generated/memory-table}
+  \evidence{Whole-process peaks include diagnostic work: Gurobi loading in Rust 1 worker, audit in Julia.
+  Raw counters: peak\_memory\_bytes\_after\_build and peak\_memory\_bytes.}
+\end{frame}
+
+\appendix
+\input{generated/stage-details}
