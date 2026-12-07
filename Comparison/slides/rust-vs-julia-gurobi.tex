@@ -2,42 +2,25 @@
 \documentclass[aspectratio=169,10pt]{beamer}
 \usetheme{TNO}
 \setbeamerfont{frametitle}{size=\fontsize{12.5}{14.5}}
-\definecolor{GroupStart}{RGB}{160,168,184}
-\definecolor{GroupJit}{RGB}{126,61,165}
-\definecolor{GroupRead}{RGB}{211,160,30}
-\definecolor{GroupPrep}{RGB}{0,126,139}
-\definecolor{GroupAssembly}{RGB}{0,36,132}
-\definecolor{GroupOther}{RGB}{215,219,228}
-\definecolor{SolveLight}{RGB}{230,140,145}
-\definecolor{SolveDark}{RGB}{178,40,48}
-\definecolor{GroupSave}{RGB}{90,150,200}
+\definecolor{StagePurple}{RGB}{126,61,165}
+\definecolor{StageGreen}{RGB}{42,130,75}
+\definecolor{StageGold}{RGB}{211,160,30}
+\definecolor{StageTeal}{RGB}{0,126,139}
 \definecolor{SaveGreen}{RGB}{0,140,60}
-\definecolor{RiskRed}{RGB}{190,30,45}
-\newcommand\TulipaRS{Tulipa\_RS}
-\newcommand\TulipModel{TulipEnergyModel.jl}
-\newcommand{\evidence}[1]{\par\vspace{1mm}{\fontsize{6.5}{7.5}\selectfont\color{TNOmuted}#1\par}}
-\newcommand{\takeaway}[1]{\begin{tcolorbox}[colback=TNOgrey,colframe=TNOgrey,boxrule=0pt,arc=1mm,
-  left=2mm,right=2mm,top=1mm,bottom=1mm]\small\bfseries\color{TNOdarkBlue}#1\end{tcolorbox}}
-\newcommand{\advantage}[1]{\item[\textcolor{SaveGreen}{\bfseries +}] \textcolor{SaveGreen}{#1}}
-\newcommand{\disadvantage}[1]{\item[\textcolor{RiskRed}{\bfseries\textminus}] \textcolor{RiskRed}{#1}}
-\newcommand{\statcard}[4]{%
-  \begin{tcolorbox}[colback=TNOgrey,colframe=TNOgrey,boxrule=0pt,arc=1mm,left=1.5mm,right=1.5mm,
-    top=1.5mm,bottom=1.5mm,halign=center]
-  {\scriptsize\bfseries\color{TNOmuted}#1}\par\vspace{1mm}
-  {\fontsize{20}{22}\selectfont\bfseries\color{TNOblue}#2}\par\vspace{0.5mm}
-  {\scriptsize #3}\par\vspace{1.5mm}
-  {\fontsize{15}{17}\selectfont\bfseries\color{SaveGreen}#4}\par
-  {\scriptsize less RAM}
-  \end{tcolorbox}}
-\input{generated/metrics}
-\title[Tulipa model comparison]{\fontsize{19}{23}\selectfont \TulipaRS\\vs \TulipModel}
-\subtitle{Model-building time and RAM, multi-year 2030 / 2040 / 2050\\plus an end-to-end run with Gurobi}
+\definecolor{StageRed}{RGB}{178,40,48}
+\definecolor{ConRed}{RGB}{200,30,40}
+\title[Tulipa model comparison]{\fontsize{19}{23}\selectfont Tulipa\_Rust\\vs TulipEnergyModel.jl}
+\subtitle{Multi-year cases (2030, 2040, 2050): time and RAM\\End to end with Gurobi: build, solve, save, export}
 \author{Tulipa benchmark results}
-\institute{Matched cold-process comparison, DuckDB v1.4.4}
-\date{6 December 2026}
+\institute{Matched DuckDB v1.4.4 comparison}
+\date{7 December 2026}
+\newcommand{\evidence}[1]{\par\vspace{1mm}{\fontsize{6.5}{7.5}\selectfont\color{TNOmuted}#1\par}}
+\newcommand{\pro}{\textcolor{SaveGreen}{\textbf{+}}}
+\newcommand{\con}{\textcolor{ConRed}{\textbf{--}}}
+\input{generated/headlines}
 \begin{document}
 \tnotitleframe
 \input{slides/rust-vs-julia-gurobi}
-\tnoclosingframe[Thank you]{\TulipaRS{} can serve as the port of TulipaEnergyModel.jl\\to save time and memory on large problems}
+\tnoclosingframe[Thank you]{Questions and discussion}
 \input{slides/rust-vs-julia-gurobi-reserved}
 \end{document}

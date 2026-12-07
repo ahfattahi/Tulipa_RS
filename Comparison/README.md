@@ -70,44 +70,61 @@ Observations:
 
 ## End-to-end comparison with Gurobi
 
-One small one-year case, `EU-small-15x2rd`, is also solved end to end: everything
-from process start to exit, including building the model, loading it into Gurobi,
-barrier optimisation, reading back primal and dual values, saving the solution
-in DuckDB and CSV export. Gurobi 13.0.3 runs in both (Tulipa_RS loads the
-Gurobi.jl artifact via `GUROBI_HOME`) with Method = barrier, Threads = 8 and
-Crossover = 0. Tulipa_RS uses 8 build workers. One fresh process per variant.
+All four multi-year cases are also solved end to end: everything from process
+start to exit, including building the model, loading it into Gurobi, barrier
+optimisation, reading back primal and dual values, saving the solution in DuckDB
+and CSV export. Gurobi 13.0.3 runs in both (Tulipa_RS loads the Gurobi.jl
+artifact via `GUROBI_HOME`) with Method = barrier, Threads = 8 and Crossover = 0.
+Tulipa_RS uses 8 build workers (called Tulipa_Rust in the slides). One fresh
+process per variant. The Julia counting audit (630 s on huge) is excluded.
 
-| Case | Variables / constraints / nonzeros | Tulipa_RS | TulipaEnergyModel.jl | Speedup | Gurobi solve RS / jl | Peak RAM RS / jl |
+| Size | Variables / constraints / nonzeros | Tulipa_RS | TulipaEnergyModel.jl | Speedup | Gurobi solve RS / jl | Peak RAM RS / jl |
 |---|---|---:|---:|---:|---:|---:|
-| `EU-small-15x2rd` | 497,395 / 547,025 / 1,344,719 | 9.5 s | 75.5 s | 7.9x | 4.2 / 5.2 s | 1.0 / 3.7 GB |
+| Small (10 rd/yr) | 531,705 / 620,115 / 1,499,448 | 14.8 s | 94.9 s | 6.4x | 8 / 9 s | 1.1 / 3.9 GB |
+| Medium (30 rd/yr) | 1,492,185 / 1,641,075 / 3,871,020 | 45.4 s | 241.6 s | 5.3x | 25 / 24 s | 2.8 / 8.0 GB |
+| Large (100 rd/yr) | 4,853,865 / 5,214,435 / 11,966,790 | 151.8 s | 1,096.6 s | 7.2x | 92 / 96 s | 9.1 / 21.8 GB |
+| Huge (365 rd/yr) | 17,580,225 / 18,742,155 / 41,867,319 | 736.1 s | 9,772.4 s | 13.3x | 323 / 129 s | 32.7 / 75.8 GB |
 
-Both runs reach status optimal. Barrier without crossover stops at a convergence
+All runs reach status optimal. Barrier without crossover stops at a convergence
 tolerance and the two implementations order rows differently, so the objectives
-agree only approximately: the relative difference is 5.8e-6, and the runner
-accepts up to 1e-4. The solver time is similar; Tulipa_RS saves time in
-everything around the solver.
+agree only approximately (relative difference at most 2.9e-7; the runner accepts
+up to 1e-4). Tulipa_RS saves 57-72% of the peak RAM and most of the time spent
+around the solver: model assembly and the JuMP-to-Gurobi copy dominate the Julia
+runs (huge: 7,235 s and 1,642 s).
+
+Notes:
+
+- Small to large ran with `--parallel 2`: both implementations of a case ran at
+  the same time on the 64-core machine.
+- Huge: the first Tulipa_RS run overlapped other runs and took 932 s; it is kept
+  in [overlapped-first-run](results/multiyear-gurobi-huge/overlapped-first-run).
+  The reported 736 s is a rerun with Tulipa_RS alone.
+- Huge Gurobi ordering: the presolved model, factor nonzeros (4.7e7), barrier
+  iterations (40) and work units (about 105) are identical, but Gurobi's
+  ordering step took 195 s inside Tulipa_RS against 8 s inside
+  TulipaEnergyModel.jl. Smaller sizes show no difference (0.4-8 s in both). The
+  cause is not yet identified.
 
 ## Comparison presentation
 
 The slide deck [rust-vs-julia-gurobi.pdf](rust-vs-julia-gurobi.pdf) presents these
-results in TNO style:
+results in TNO style. Tulipa_RS with 8 workers is called Tulipa_Rust throughout:
 
-1. test design;
-2. speed and RAM per size;
-3. stacked build-time charts for the four sizes;
-4. time and RAM share removed by Tulipa_RS;
-5. the Gurobi end-to-end case;
-6. trade-offs, with advantages in green and disadvantages in red;
-7. limitations;
-8. conclusion.
+1. the models and their objectives;
+2. main comparison: model building (no solve) for the four sizes;
+3. main comparison: end to end with Gurobi for the four sizes;
+4. stacked "where the time goes" charts per size;
+5. peak RAM per size;
+6. pros and cons, with advantages in green and disadvantages in red;
+7. conclusion.
 
-A reserved slide documents the method. The README infographic
-[benchmark-highlights.svg](../docs/assets/benchmark-highlights.svg) is generated
-from the huge case.
+Reserved slides document the method and the stage definitions per size. The
+README infographic [benchmark-highlights.svg](../docs/assets/benchmark-highlights.svg)
+is generated from the huge case.
 
 Editable sources are in [slides](slides), and the chart values are in
-[chart-data.csv](results/chart-data.csv). To regenerate the deck, the CSV and the
-infographic, run:
+[gurobi-chart-data.csv](results/gurobi-chart-data.csv). To regenerate the deck,
+the CSV and the infographic, run:
 
 ```powershell
 python Comparison\scripts\build_slides.py
@@ -187,7 +204,7 @@ The cases are derived from the upstream `benchmark/EU` case, which has
 - **Huge:** `--reconstruct-days` turns each of the 365 days into its own
   representative day, rebuilt as the mapping-weight average of the upstream
   representative days. These are not raw hourly data.
-- **Gurobi case:** `--select-rep-periods 15 --rep-day-factor 2`, one year.
+- **Earlier one-year Gurobi case:** `--select-rep-periods 15 --rep-day-factor 2`, one year.
 
 Generated input folders stay outside the repository. To recreate them,
 replace the placeholders with absolute local paths:
@@ -205,6 +222,8 @@ cargo build --release --all-features --example benchmark
 python Comparison\scripts\run_benchmarks.py --rust target\release\examples\benchmark.exe --julia <julia.exe> --project <environment> --cases <cases> --output Comparison\results\multiyear-final --case EU-MY-10rd --case EU-MY-30rd --case EU-MY-100rd --samples 2 --no-gurobi-load
 python Comparison\scripts\run_benchmarks.py --rust target\release\examples\benchmark.exe --julia <julia.exe> --project <environment> --cases <cases> --output Comparison\results\multiyear-huge-final --case EU-MY-365rd --samples 1 --no-gurobi-load
 python Comparison\scripts\run_benchmarks.py --rust target\release\examples\benchmark.exe --julia <julia.exe> --project <environment> --cases <cases> --output Comparison\results\gurobi-small-15x2 --case EU-small-15x2rd --gurobi
+python Comparison\scripts\run_benchmarks.py --rust target\release\examples\benchmark.exe --julia <julia.exe> --project <environment> --cases <cases> --output Comparison\results\multiyear-gurobi --case EU-MY-10rd --case EU-MY-30rd --case EU-MY-100rd --gurobi --gurobi-home <gurobi> --parallel 2 --samples 1
+python Comparison\scripts\run_benchmarks.py --rust target\release\examples\benchmark.exe --julia <julia.exe> --project <environment> --cases <cases> --output Comparison\results\multiyear-gurobi-huge --case EU-MY-365rd --gurobi --gurobi-home <gurobi> --parallel 2 --samples 1
 ```
 
 The runner measures all variants one after another. It checks:
@@ -227,13 +246,16 @@ the native solver DLLs to the search path and configure a Gurobi licence.
 | Rust DuckDB crate | 1.4.4, bundled |
 | DuckDB.jl / DuckDB_jll | 1.4.4 / 1.4.4+0 |
 | JuMP / TulipaIO | 1.32.1 / 0.5.3 |
-| Gurobi | 13.0.3, Gurobi case only |
+| Gurobi | 13.0.3, end-to-end runs only |
 
 Raw results:
 
 - [multiyear-final](results/multiyear-final): small to large.
 - [multiyear-huge-final](results/multiyear-huge-final): huge.
-- [gurobi-small-15x2](results/gurobi-small-15x2): Gurobi case.
+- [multiyear-gurobi](results/multiyear-gurobi): end to end with Gurobi, small to large.
+- [multiyear-gurobi-huge](results/multiyear-gurobi-huge): end to end with Gurobi, huge
+  (Tulipa_RS rerun alone; the overlapped first run is in `overlapped-first-run`).
+- [gurobi-small-15x2](results/gurobi-small-15x2): earlier one-year Gurobi case.
 
 Older single-year cohorts remain in [results](results) for traceability. Solution
 files are written to the git-ignored `solutions` folders.

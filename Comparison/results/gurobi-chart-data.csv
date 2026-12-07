@@ -1,0 +1,265 @@
+case,mode,implementation,samples,metric,value,unit
+EU-MY-10rd,build,rust-parallel,2,Startup / imports,0.016486644744873047,seconds
+EU-MY-10rd,build,rust-parallel,2,JIT,0.0,seconds
+EU-MY-10rd,build,rust-parallel,2,CSV,0.46030744999999995,seconds
+EU-MY-10rd,build,rust-parallel,2,Preparation,1.98594595,seconds
+EU-MY-10rd,build,rust-parallel,2,Validation,0.1138797,seconds
+EU-MY-10rd,build,rust-parallel,2,Assembly,1.95148865,seconds
+EU-MY-10rd,build,rust-parallel,2,Audit,0.0,seconds
+EU-MY-10rd,build,rust-parallel,2,To Gurobi,0.0,seconds
+EU-MY-10rd,build,rust-parallel,2,Gurobi solve,0.0,seconds
+EU-MY-10rd,build,rust-parallel,2,Save solution,0.0,seconds
+EU-MY-10rd,build,rust-parallel,2,CSV export,0.0,seconds
+EU-MY-10rd,build,rust-parallel,2,Other,0.1760576052655729,seconds
+EU-MY-10rd,build,rust-parallel,2,run_excluding_audit,4.704166000010446,seconds
+EU-MY-10rd,build,rust-parallel,2,build_gb,0.694925312,GB
+EU-MY-10rd,build,rust-parallel,2,final_gb,0.694925312,GB
+EU-MY-10rd,build,julia,2,Startup / imports,3.014638491255188,seconds
+EU-MY-10rd,build,julia,2,JIT,29.011445700000003,seconds
+EU-MY-10rd,build,julia,2,CSV,1.39219915,seconds
+EU-MY-10rd,build,julia,2,Preparation,3.41532505,seconds
+EU-MY-10rd,build,julia,2,Validation,0.7375604499999999,seconds
+EU-MY-10rd,build,julia,2,Assembly,19.7075317,seconds
+EU-MY-10rd,build,julia,2,Audit,5.14614385,seconds
+EU-MY-10rd,build,julia,2,To Gurobi,0.0,seconds
+EU-MY-10rd,build,julia,2,Gurobi solve,0.0,seconds
+EU-MY-10rd,build,julia,2,Save solution,0.0,seconds
+EU-MY-10rd,build,julia,2,CSV export,0.0,seconds
+EU-MY-10rd,build,julia,2,Other,1.1280246087512786,seconds
+EU-MY-10rd,build,julia,2,run_excluding_audit,58.406725150006466,seconds
+EU-MY-10rd,build,julia,2,build_gb,3.000879104,GB
+EU-MY-10rd,build,julia,2,final_gb,3.150866432,GB
+EU-MY-10rd,e2e,rust-parallel,1,Startup / imports,0.019440650939941406,seconds
+EU-MY-10rd,e2e,rust-parallel,1,JIT,0.0,seconds
+EU-MY-10rd,e2e,rust-parallel,1,CSV,0.4671463,seconds
+EU-MY-10rd,e2e,rust-parallel,1,Preparation,1.9757303000000002,seconds
+EU-MY-10rd,e2e,rust-parallel,1,Validation,0.1165739,seconds
+EU-MY-10rd,e2e,rust-parallel,1,Assembly,2.0062843,seconds
+EU-MY-10rd,e2e,rust-parallel,1,Audit,0.0,seconds
+EU-MY-10rd,e2e,rust-parallel,1,To Gurobi,0.40582169999999995,seconds
+EU-MY-10rd,e2e,rust-parallel,1,Gurobi solve,8.2739906,seconds
+EU-MY-10rd,e2e,rust-parallel,1,Save solution,0.45059710000000003,seconds
+EU-MY-10rd,e2e,rust-parallel,1,CSV export,0.7788449,seconds
+EU-MY-10rd,e2e,rust-parallel,1,Other,0.3186170490327136,seconds
+EU-MY-10rd,e2e,rust-parallel,1,run_excluding_audit,14.813046799972653,seconds
+EU-MY-10rd,e2e,rust-parallel,1,build_gb,0.725630976,GB
+EU-MY-10rd,e2e,rust-parallel,1,solve_gb,1.105539072,GB
+EU-MY-10rd,e2e,rust-parallel,1,final_gb,1.105539072,GB
+EU-MY-10rd,e2e,rust-parallel,1,objective,103886728.56607628,
+EU-MY-10rd,e2e,rust-parallel,1,barrier_iterations,47,
+EU-MY-10rd,e2e,julia,1,Startup / imports,3.618341016720581,seconds
+EU-MY-10rd,e2e,julia,1,JIT,41.520393,seconds
+EU-MY-10rd,e2e,julia,1,CSV,1.497779,seconds
+EU-MY-10rd,e2e,julia,1,Preparation,4.0815819,seconds
+EU-MY-10rd,e2e,julia,1,Validation,0.9918127000000005,seconds
+EU-MY-10rd,e2e,julia,1,Assembly,24.2003766,seconds
+EU-MY-10rd,e2e,julia,1,Audit,5.7280004,seconds
+EU-MY-10rd,e2e,julia,1,To Gurobi,3.2848256,seconds
+EU-MY-10rd,e2e,julia,1,Gurobi solve,8.8488174,seconds
+EU-MY-10rd,e2e,julia,1,Save solution,4.3695008,seconds
+EU-MY-10rd,e2e,julia,1,CSV export,0.9685026,seconds
+EU-MY-10rd,e2e,julia,1,Other,1.4769174832313325,seconds
+EU-MY-10rd,e2e,julia,1,run_excluding_audit,94.85884809995189,seconds
+EU-MY-10rd,e2e,julia,1,build_gb,2.990968832,GB
+EU-MY-10rd,e2e,julia,1,solve_gb,3.76221696,GB
+EU-MY-10rd,e2e,julia,1,final_gb,3.910885376,GB
+EU-MY-10rd,e2e,julia,1,objective,103886524.84807038,
+EU-MY-10rd,e2e,julia,1,barrier_iterations,48,
+EU-MY-30rd,build,rust-parallel,2,Startup / imports,0.015065431594848633,seconds
+EU-MY-30rd,build,rust-parallel,2,JIT,0.0,seconds
+EU-MY-30rd,build,rust-parallel,2,CSV,0.60528515,seconds
+EU-MY-30rd,build,rust-parallel,2,Preparation,6.855401800000001,seconds
+EU-MY-30rd,build,rust-parallel,2,Validation,0.1667816,seconds
+EU-MY-30rd,build,rust-parallel,2,Assembly,6.090367949999999,seconds
+EU-MY-30rd,build,rust-parallel,2,Audit,0.0,seconds
+EU-MY-30rd,build,rust-parallel,2,To Gurobi,0.0,seconds
+EU-MY-30rd,build,rust-parallel,2,Gurobi solve,0.0,seconds
+EU-MY-30rd,build,rust-parallel,2,Save solution,0.0,seconds
+EU-MY-30rd,build,rust-parallel,2,CSV export,0.0,seconds
+EU-MY-30rd,build,rust-parallel,2,Other,0.5486207184439751,seconds
+EU-MY-30rd,build,rust-parallel,2,run_excluding_audit,14.281522650038823,seconds
+EU-MY-30rd,build,rust-parallel,2,build_gb,1.784608768,GB
+EU-MY-30rd,build,rust-parallel,2,final_gb,1.784608768,GB
+EU-MY-30rd,build,julia,2,Startup / imports,3.2525314070648195,seconds
+EU-MY-30rd,build,julia,2,JIT,31.17350325,seconds
+EU-MY-30rd,build,julia,2,CSV,1.4510420499999999,seconds
+EU-MY-30rd,build,julia,2,Preparation,9.447897300000001,seconds
+EU-MY-30rd,build,julia,2,Validation,0.8085546499999998,seconds
+EU-MY-30rd,build,julia,2,Assembly,80.858966,seconds
+EU-MY-30rd,build,julia,2,Audit,16.9111503,seconds
+EU-MY-30rd,build,julia,2,To Gurobi,0.0,seconds
+EU-MY-30rd,build,julia,2,Gurobi solve,0.0,seconds
+EU-MY-30rd,build,julia,2,Save solution,0.0,seconds
+EU-MY-30rd,build,julia,2,CSV export,0.0,seconds
+EU-MY-30rd,build,julia,2,Other,1.5572155430473629,seconds
+EU-MY-30rd,build,julia,2,run_excluding_audit,128.5497102001122,seconds
+EU-MY-30rd,build,julia,2,build_gb,6.411730944,GB
+EU-MY-30rd,build,julia,2,final_gb,6.505549824,GB
+EU-MY-30rd,e2e,rust-parallel,1,Startup / imports,0.02296733856201172,seconds
+EU-MY-30rd,e2e,rust-parallel,1,JIT,0.0,seconds
+EU-MY-30rd,e2e,rust-parallel,1,CSV,0.6788342,seconds
+EU-MY-30rd,e2e,rust-parallel,1,Preparation,6.6867329,seconds
+EU-MY-30rd,e2e,rust-parallel,1,Validation,0.1613001,seconds
+EU-MY-30rd,e2e,rust-parallel,1,Assembly,6.7066775,seconds
+EU-MY-30rd,e2e,rust-parallel,1,Audit,0.0,seconds
+EU-MY-30rd,e2e,rust-parallel,1,To Gurobi,1.3921902000000002,seconds
+EU-MY-30rd,e2e,rust-parallel,1,Gurobi solve,25.3616895,seconds
+EU-MY-30rd,e2e,rust-parallel,1,Save solution,1.4150916,seconds
+EU-MY-30rd,e2e,rust-parallel,1,CSV export,2.2284553,seconds
+EU-MY-30rd,e2e,rust-parallel,1,Other,0.7054124613724184,seconds
+EU-MY-30rd,e2e,rust-parallel,1,run_excluding_audit,45.35935109993443,seconds
+EU-MY-30rd,e2e,rust-parallel,1,build_gb,1.74391296,GB
+EU-MY-30rd,e2e,rust-parallel,1,solve_gb,2.84659712,GB
+EU-MY-30rd,e2e,rust-parallel,1,final_gb,2.84659712,GB
+EU-MY-30rd,e2e,rust-parallel,1,objective,177744051.44871163,
+EU-MY-30rd,e2e,rust-parallel,1,barrier_iterations,67,
+EU-MY-30rd,e2e,julia,1,Startup / imports,3.9051216547332763,seconds
+EU-MY-30rd,e2e,julia,1,JIT,48.8860821,seconds
+EU-MY-30rd,e2e,julia,1,CSV,1.5944477,seconds
+EU-MY-30rd,e2e,julia,1,Preparation,11.125458299999998,seconds
+EU-MY-30rd,e2e,julia,1,Validation,0.9232600999999994,seconds
+EU-MY-30rd,e2e,julia,1,Assembly,99.8421398,seconds
+EU-MY-30rd,e2e,julia,1,Audit,20.3385338,seconds
+EU-MY-30rd,e2e,julia,1,To Gurobi,30.4333053,seconds
+EU-MY-30rd,e2e,julia,1,Gurobi solve,24.3102126,seconds
+EU-MY-30rd,e2e,julia,1,Save solution,15.828278300000001,seconds
+EU-MY-30rd,e2e,julia,1,CSV export,2.8310962,seconds
+EU-MY-30rd,e2e,julia,1,Other,1.9166084452287464,seconds
+EU-MY-30rd,e2e,julia,1,run_excluding_audit,241.596010499962,seconds
+EU-MY-30rd,e2e,julia,1,build_gb,6.30390784,GB
+EU-MY-30rd,e2e,julia,1,solve_gb,7.976767488,GB
+EU-MY-30rd,e2e,julia,1,final_gb,7.976767488,GB
+EU-MY-30rd,e2e,julia,1,objective,177744102.92806482,
+EU-MY-30rd,e2e,julia,1,barrier_iterations,59,
+EU-MY-100rd,build,rust-parallel,2,Startup / imports,0.01862657070159912,seconds
+EU-MY-100rd,build,rust-parallel,2,JIT,0.0,seconds
+EU-MY-100rd,build,rust-parallel,2,CSV,1.01575405,seconds
+EU-MY-100rd,build,rust-parallel,2,Preparation,22.972821250000003,seconds
+EU-MY-100rd,build,rust-parallel,2,Validation,0.29042199999999996,seconds
+EU-MY-100rd,build,rust-parallel,2,Assembly,18.25037665,seconds
+EU-MY-100rd,build,rust-parallel,2,Audit,0.0,seconds
+EU-MY-100rd,build,rust-parallel,2,To Gurobi,0.0,seconds
+EU-MY-100rd,build,rust-parallel,2,Gurobi solve,0.0,seconds
+EU-MY-100rd,build,rust-parallel,2,Save solution,0.0,seconds
+EU-MY-100rd,build,rust-parallel,2,CSV export,0.0,seconds
+EU-MY-100rd,build,rust-parallel,2,Other,2.1378244292912214,seconds
+EU-MY-100rd,build,rust-parallel,2,run_excluding_audit,44.68582494999282,seconds
+EU-MY-100rd,build,rust-parallel,2,build_gb,5.5452200959999995,GB
+EU-MY-100rd,build,rust-parallel,2,final_gb,5.5452200959999995,GB
+EU-MY-100rd,build,julia,2,Startup / imports,3.475704818334961,seconds
+EU-MY-100rd,build,julia,2,JIT,32.0315917,seconds
+EU-MY-100rd,build,julia,2,CSV,2.3827109,seconds
+EU-MY-100rd,build,julia,2,Preparation,38.0825437,seconds
+EU-MY-100rd,build,julia,2,Validation,1.15347235,seconds
+EU-MY-100rd,build,julia,2,Assembly,574.3032650499999,seconds
+EU-MY-100rd,build,julia,2,Audit,79.98107715,seconds
+EU-MY-100rd,build,julia,2,To Gurobi,0.0,seconds
+EU-MY-100rd,build,julia,2,Gurobi solve,0.0,seconds
+EU-MY-100rd,build,julia,2,Save solution,0.0,seconds
+EU-MY-100rd,build,julia,2,CSV export,0.0,seconds
+EU-MY-100rd,build,julia,2,Other,5.424940131744393,seconds
+EU-MY-100rd,build,julia,2,run_excluding_audit,656.8542286500794,seconds
+EU-MY-100rd,build,julia,2,build_gb,16.094932991999997,GB
+EU-MY-100rd,build,julia,2,final_gb,16.160987136000003,GB
+EU-MY-100rd,e2e,rust-parallel,1,Startup / imports,0.024096250534057617,seconds
+EU-MY-100rd,e2e,rust-parallel,1,JIT,0.0,seconds
+EU-MY-100rd,e2e,rust-parallel,1,CSV,1.088513,seconds
+EU-MY-100rd,e2e,rust-parallel,1,Preparation,20.9447913,seconds
+EU-MY-100rd,e2e,rust-parallel,1,Validation,0.2527285,seconds
+EU-MY-100rd,e2e,rust-parallel,1,Assembly,16.6285917,seconds
+EU-MY-100rd,e2e,rust-parallel,1,Audit,0.0,seconds
+EU-MY-100rd,e2e,rust-parallel,1,To Gurobi,3.1634393,seconds
+EU-MY-100rd,e2e,rust-parallel,1,Gurobi solve,91.909274,seconds
+EU-MY-100rd,e2e,rust-parallel,1,Save solution,6.324680300000001,seconds
+EU-MY-100rd,e2e,rust-parallel,1,CSV export,7.8247044,seconds
+EU-MY-100rd,e2e,rust-parallel,1,Other,3.665254649443682,seconds
+EU-MY-100rd,e2e,rust-parallel,1,run_excluding_audit,151.82607339997776,seconds
+EU-MY-100rd,e2e,rust-parallel,1,build_gb,5.490917376,GB
+EU-MY-100rd,e2e,rust-parallel,1,solve_gb,9.095196672,GB
+EU-MY-100rd,e2e,rust-parallel,1,final_gb,9.095196672,GB
+EU-MY-100rd,e2e,rust-parallel,1,objective,247768812.7911868,
+EU-MY-100rd,e2e,rust-parallel,1,barrier_iterations,70,
+EU-MY-100rd,e2e,julia,1,Startup / imports,3.629433890057373,seconds
+EU-MY-100rd,e2e,julia,1,JIT,46.660581,seconds
+EU-MY-100rd,e2e,julia,1,CSV,1.6903767999999997,seconds
+EU-MY-100rd,e2e,julia,1,Preparation,28.5660065,seconds
+EU-MY-100rd,e2e,julia,1,Validation,0.7638804000000001,seconds
+EU-MY-100rd,e2e,julia,1,Assembly,601.5005731,seconds
+EU-MY-100rd,e2e,julia,1,Audit,87.2025021,seconds
+EU-MY-100rd,e2e,julia,1,To Gurobi,212.3196713,seconds
+EU-MY-100rd,e2e,julia,1,Gurobi solve,95.7072759,seconds
+EU-MY-100rd,e2e,julia,1,Save solution,89.7018722,seconds
+EU-MY-100rd,e2e,julia,1,CSV export,9.431717899999999,seconds
+EU-MY-100rd,e2e,julia,1,Other,6.602228809878625,seconds
+EU-MY-100rd,e2e,julia,1,run_excluding_audit,1096.573617799936,seconds
+EU-MY-100rd,e2e,julia,1,build_gb,16.178102272,GB
+EU-MY-100rd,e2e,julia,1,solve_gb,21.785346048,GB
+EU-MY-100rd,e2e,julia,1,final_gb,21.785346048,GB
+EU-MY-100rd,e2e,julia,1,objective,247768806.73762655,
+EU-MY-100rd,e2e,julia,1,barrier_iterations,69,
+EU-MY-365rd,build,rust-parallel,1,Startup / imports,0.016597270965576172,seconds
+EU-MY-365rd,build,rust-parallel,1,JIT,0.0,seconds
+EU-MY-365rd,build,rust-parallel,1,CSV,2.5746407,seconds
+EU-MY-365rd,build,rust-parallel,1,Preparation,107.9185245,seconds
+EU-MY-365rd,build,rust-parallel,1,Validation,1.1393157,seconds
+EU-MY-365rd,build,rust-parallel,1,Assembly,221.7154615,seconds
+EU-MY-365rd,build,rust-parallel,1,Audit,0.0,seconds
+EU-MY-365rd,build,rust-parallel,1,To Gurobi,0.0,seconds
+EU-MY-365rd,build,rust-parallel,1,Gurobi solve,0.0,seconds
+EU-MY-365rd,build,rust-parallel,1,Save solution,0.0,seconds
+EU-MY-365rd,build,rust-parallel,1,CSV export,0.0,seconds
+EU-MY-365rd,build,rust-parallel,1,Other,54.005740229065566,seconds
+EU-MY-365rd,build,rust-parallel,1,run_excluding_audit,387.37027990003116,seconds
+EU-MY-365rd,build,rust-parallel,1,build_gb,20.121038848,GB
+EU-MY-365rd,build,rust-parallel,1,final_gb,20.121038848,GB
+EU-MY-365rd,build,julia,1,Startup / imports,3.7279351970703125,seconds
+EU-MY-365rd,build,julia,1,JIT,72.695322,seconds
+EU-MY-365rd,build,julia,1,CSV,5.0607605,seconds
+EU-MY-365rd,build,julia,1,Preparation,157.501024,seconds
+EU-MY-365rd,build,julia,1,Validation,1.9381775,seconds
+EU-MY-365rd,build,julia,1,Assembly,6589.8303866999995,seconds
+EU-MY-365rd,build,julia,1,Audit,557.0841525000001,seconds
+EU-MY-365rd,build,julia,1,To Gurobi,0.0,seconds
+EU-MY-365rd,build,julia,1,Gurobi solve,0.0,seconds
+EU-MY-365rd,build,julia,1,Save solution,0.0,seconds
+EU-MY-365rd,build,julia,1,CSV export,0.0,seconds
+EU-MY-365rd,build,julia,1,Other,78.67448140276429,seconds
+EU-MY-365rd,build,julia,1,run_excluding_audit,6909.428087299835,seconds
+EU-MY-365rd,build,julia,1,build_gb,56.247611392,GB
+EU-MY-365rd,build,julia,1,final_gb,56.519983104,GB
+EU-MY-365rd,e2e,rust-parallel,1,Startup / imports,0.10271596908569336,seconds
+EU-MY-365rd,e2e,rust-parallel,1,JIT,0.0,seconds
+EU-MY-365rd,e2e,rust-parallel,1,CSV,2.5746813,seconds
+EU-MY-365rd,e2e,rust-parallel,1,Preparation,99.649749,seconds
+EU-MY-365rd,e2e,rust-parallel,1,Validation,0.9832976,seconds
+EU-MY-365rd,e2e,rust-parallel,1,Assembly,160.66022270000002,seconds
+EU-MY-365rd,e2e,rust-parallel,1,Audit,0.0,seconds
+EU-MY-365rd,e2e,rust-parallel,1,To Gurobi,25.103641399999997,seconds
+EU-MY-365rd,e2e,rust-parallel,1,Gurobi solve,322.7092159,seconds
+EU-MY-365rd,e2e,rust-parallel,1,Save solution,46.8625455,seconds
+EU-MY-365rd,e2e,rust-parallel,1,CSV export,27.221392,seconds
+EU-MY-365rd,e2e,rust-parallel,1,Other,50.27175373100522,seconds
+EU-MY-365rd,e2e,rust-parallel,1,run_excluding_audit,736.139215100091,seconds
+EU-MY-365rd,e2e,rust-parallel,1,build_gb,19.843866624,GB
+EU-MY-365rd,e2e,rust-parallel,1,solve_gb,32.652558336,GB
+EU-MY-365rd,e2e,rust-parallel,1,final_gb,32.652558336,GB
+EU-MY-365rd,e2e,rust-parallel,1,objective,99518284.17784786,
+EU-MY-365rd,e2e,rust-parallel,1,barrier_iterations,40,
+EU-MY-365rd,e2e,julia,1,Startup / imports,3.6530760415252685,seconds
+EU-MY-365rd,e2e,julia,1,JIT,87.4787472,seconds
+EU-MY-365rd,e2e,julia,1,CSV,3.3641608,seconds
+EU-MY-365rd,e2e,julia,1,Preparation,136.2346303,seconds
+EU-MY-365rd,e2e,julia,1,Validation,1.4875275000000001,seconds
+EU-MY-365rd,e2e,julia,1,Assembly,7235.1762071,seconds
+EU-MY-365rd,e2e,julia,1,Audit,629.0891272,seconds
+EU-MY-365rd,e2e,julia,1,To Gurobi,1641.9634247,seconds
+EU-MY-365rd,e2e,julia,1,Gurobi solve,128.9498134,seconds
+EU-MY-365rd,e2e,julia,1,Save solution,443.9682352,seconds
+EU-MY-365rd,e2e,julia,1,CSV export,30.872985800000002,seconds
+EU-MY-365rd,e2e,julia,1,Other,59.28286175850735,seconds
+EU-MY-365rd,e2e,julia,1,run_excluding_audit,9772.431669800033,seconds
+EU-MY-365rd,e2e,julia,1,build_gb,56.266006528,GB
+EU-MY-365rd,e2e,julia,1,solve_gb,75.81939712,GB
+EU-MY-365rd,e2e,julia,1,final_gb,75.81939712,GB
+EU-MY-365rd,e2e,julia,1,objective,99518284.17785168,
+EU-MY-365rd,e2e,julia,1,barrier_iterations,40,

@@ -3,17 +3,26 @@
 \begin{frame}{Method and interpretation}
   \fontsize{8}{9.6}\selectfont
   \begin{itemize}
-    \item \textbf{Multi-year cases:} built by \texttt{make\_cases.py} from the upstream EU benchmark with
-      \texttt{--milestone-years 2030 2040 2050}. Small and medium keep 10 / 30 typical days per year
-      (weighted k-medoids); large keeps all 100; huge rebuilds all 365 days (\texttt{--reconstruct-days}).
-    \item \textbf{Runs:} one fresh process per sample, strictly one after another:
-      \TulipaRS{} with 1 and 8 build workers, \TulipModel{} with 1 thread. No solver is loaded.
-    \item \textbf{Time:} process start to built model. Julia start-up, package loading and JIT are included;
-      Julia's post-build JuMP counting audit is excluded.
-    \item \textbf{RAM:} peak working set / RSS of the whole process after the model is built.
-    \item \textbf{Gurobi case:} 15 typical EU days $\times$ 2 (30 days, one year). Gurobi 13.0.3 in both
-      (\TulipaRS{} loads the Gurobi.jl artifact); barrier, 8 threads, no crossover.
-      Objectives differ slightly because barrier without crossover stops at a tolerance.
+    \item \textbf{Cases:} the upstream EU benchmark with milestone years 2030, 2040 and 2050; each year keeps all 365 days.
+      Small / medium = 10 / 30 representative days per year (weighted k-medoids), large = all 100,
+      huge = 365 days rebuilt from the representative-day mapping weights. 2030 and 2040 reuse the 2050 data.
+    \item \textbf{Tulipa\_Rust:} the Rust port with 8 build workers; TulipEnergyModel.jl runs on one Julia thread.
+      Both use DuckDB v1.4.4 with one thread.
+    \item \textbf{Solver:} the same Gurobi 13.0.3 library in both (Tulipa\_Rust loads the Gurobi.jl artifact).
+      Method = barrier, Threads = 8, Crossover = 0; other settings are defaults.
+    \item \textbf{Stages:} Gurobi environment and model loading (\emph{To Gurobi}), optimization,
+      reading primal/dual values back and storing them in DuckDB (\emph{Save solution}), and CSV export.
+    \item \textbf{Julia JIT:} all compilation time, including compilation outside the timed phases.
+    \item \textbf{Runs:} one fresh process per variant. Small--large: both implementations of a case ran at the same time.
+      Huge: TulipEnergyModel.jl overlapped the smaller runs for its first 20 minutes; Tulipa\_Rust was rerun alone
+      (its first, overlapping run is kept in multiyear-gurobi-huge/overlapped-first-run). Indicative timings only.
+    \item \textbf{Huge Gurobi ordering:} 195 s in Tulipa\_Rust vs 8 s in TulipEnergyModel.jl, with identical presolved
+      size, factor nonzeros, 40 iterations and 105 work units. Smaller sizes show no difference (0.4--8 s in both).
+    \item Objectives differ slightly because barrier without crossover stops at a tolerance and the row order differs.
   \end{itemize}
-  \evidence{Sources: Comparison/results/multiyear-final, multiyear-huge-final and gurobi-small-15x2; chart values in chart-data.csv.}
+  \evidence{Source: Comparison/results/multiyear-gurobi, multiyear-gurobi-huge (end to end), multiyear-final and
+  multiyear-huge-final (model building). Solutions are written to the ignored solutions folder.}
 \end{frame}
+
+\appendix
+\input{generated/gurobi-stage-details}

@@ -146,23 +146,25 @@ class RepDayFactorTests(unittest.TestCase):
 class SlideDataTests(unittest.TestCase):
     def test_multiyear_cases_build_identical_models_without_solving(self):
         sizes = []
-        for label, case, rep_days, folder in slides.CASES:
+        for label, case, rep_days, _, folder in slides.CASES:
             self.assertLessEqual(rep_days, 365)
             group = slides.read_case(folder, case)
-            self.assertEqual(set(group["implementations"]), {"julia", "rust", "rust-parallel"})
+            self.assertEqual(set(group["implementations"]), {"julia", "rust-parallel"})
             for data in group["implementations"].values():
-                self.assertAlmostEqual(sum(data["groups"].values()), data["run"], delta=1e-6 * data["run"])
-            self.assertGreater(group["implementations"]["julia"]["groups"]["JIT compilation"], 0)
+                self.assertAlmostEqual(sum(data["stages"].values()), data["wall"], delta=1e-6 * data["wall"])
+            self.assertGreater(group["implementations"]["julia"]["stages"]["JIT"], 0)
             sizes.append(group["counts"][0])
         self.assertEqual(sizes, sorted(sizes))
 
-    def test_gurobi_case_is_optimal_and_matches(self):
-        gurobi = slides.read_gurobi()
-        self.assertLess(gurobi["objective_spread"], 1e-4)
-        self.assertGreater(gurobi["implementations"]["julia"]["groups"]["Gurobi solve"], 0)
+    def test_gurobi_cases_are_optimal_and_match(self):
+        for label, case, _, folder, _ in slides.CASES:
+            with self.subTest(case=case):
+                gurobi = slides.read_case(folder, case, gurobi=True)
+                self.assertLess(gurobi["objective_spread"], 1e-4)
+                self.assertGreater(gurobi["implementations"]["julia"]["stages"]["Gurobi solve"], 0)
 
     def test_incomplete_stage_grouping_is_rejected(self):
-        label, case, _, folder = slides.CASES[0]
+        label, case, _, _, folder = slides.CASES[0]
         with patch.object(slides, "ALL_STAGES", slides.ALL_STAGES - {"load"}):
             with self.assertRaisesRegex(RuntimeError, "every measured stage"):
                 slides.read_case(folder, case)
