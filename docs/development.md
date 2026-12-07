@@ -43,7 +43,7 @@ HiGHS is compiled into the app and can be enabled for CLI builds with the
 `highs-solver` feature. Gurobi, CPLEX and FICO Xpress are loaded dynamically
 from their installed shared libraries, so they do not need to be present at
 build time. Users provide their own commercial solver installations and
-licenses. Tested versions include Gurobi 11–13, CPLEX 22.2 and Xpress 10.
+licenses. Tested versions include Gurobi 11–14, CPLEX 22.2 and Xpress 10.
 
 The library exposes a solver-neutral `solve_model::Solver` interface. It also
 supports MPS export for other solvers. Mixed-integer duals are computed by
@@ -58,7 +58,7 @@ The desktop app's search locations are documented in
 
 | Solver | Override | Then searched |
 | --- | --- | --- |
-| Gurobi | `TULIPA_GUROBI_LIBRARY` | `GUROBI_HOME`, `C:\gurobi*\win64`, `/opt/gurobi*/linux64`, `/Library/gurobi*/macos_universal2`, then `PATH`/`LD_LIBRARY_PATH` |
+| Gurobi | `TULIPA_GUROBI_LIBRARY` | `GUROBI_HOME`, `C:\gurobi*\win64` (newest first), `/opt/gurobi*/linux64`, `/Library/gurobi*/macos_universal2`, then `PATH`/`LD_LIBRARY_PATH` |
 | CPLEX | `TULIPA_CPLEX_LIBRARY` | `CPLEX_HOME`, `CPLEX_STUDIO_DIR*`, default IBM ILOG install folders, then `PATH`/`LD_LIBRARY_PATH` |
 | Xpress | `TULIPA_XPRESS_LIBRARY` | `XPRESSDIR`, default FICO install folders, then `PATH`/`LD_LIBRARY_PATH` |
 
